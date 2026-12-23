@@ -65,10 +65,10 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ac
                 <Icon className={clsx("mt-0.5 size-6 shrink-0", tone)} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className={clsx("break-words", item.is_read ? "text-body" : "font-semibold text-ink")}>{readable(item.message)}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-4 text-[15px]">
                     <span className="text-muted">{timeAgo(item.created_at)}</span>
                     {item.is_read ? (
-                      <Link href={href(item)} className="text-link">
+                      <Link href={href(item)} className="text-link inline-flex min-h-9 items-center">
                         {go}
                       </Link>
                     ) : (

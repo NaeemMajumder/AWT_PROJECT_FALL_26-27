@@ -121,7 +121,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
                     <Photo path={item.product?.image_path ?? pet?.photo_path} alt="" kind={item.product?.category ?? pet?.species?.name} sizes="64px" />
                   </span>
                   <span>
-                    <Link href={href} className="line-clamp-2 font-semibold leading-snug text-ink hover:underline">
+                    <Link href={href} className="line-clamp-2 py-0.5 font-semibold leading-snug text-ink hover:underline">
                       {name}
                     </Link>
                     <span className="text-[15px] text-muted">{item.product_id ? `${item.quantity} at ${taka(item.unit_price)}` : pet ? `${pet.breed}, ${pet.area}, ${pet.district}` : ""}</span>

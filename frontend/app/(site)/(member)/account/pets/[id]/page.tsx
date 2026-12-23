@@ -48,7 +48,7 @@ export default async function MyPetPage({ params }: PageProps<"/account/pets/[id
           <div className="mt-2.5 flex flex-wrap items-center gap-3">
             <Status of="pet" value={pet.status} />
             {["available", "reserved", "sold", "adopted", "in_auction"].includes(pet.status) && (
-              <Link href={`/pets/${pet.id}`} className="text-link text-[15px]">
+              <Link href={`/pets/${pet.id}`} className="text-link inline-flex min-h-8 items-center text-[15px]">
                 See the public page
               </Link>
             )}

@@ -69,7 +69,7 @@ export default async function SellerProductsPage({ searchParams }: PageProps<"/s
               <Photo path={product.image_path} alt="" kind={product.category} sizes="64px" />
             </span>
             <span>
-              <Link href={`/seller/products/${product.id}`} className="line-clamp-2 font-semibold leading-snug text-ink hover:underline">
+              <Link href={`/seller/products/${product.id}`} className="line-clamp-2 py-0.5 font-semibold leading-snug text-ink hover:underline">
                 {product.name}
               </Link>
               <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">
