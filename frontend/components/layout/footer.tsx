@@ -44,8 +44,8 @@ const columns = [
 export function Footer() {
   return (
     <footer className="mt-20 border-t border-line bg-wash max-md:pb-20">
-      <div className="shell grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-9 py-12 md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="col-span-full lg:col-span-1">
           <Logo className="block h-11" />
           <p className="mt-4 max-w-72 text-[15px]">A pet market for Bangladesh. We check every pet, seller and vet before you see them here.</p>
         </div>
