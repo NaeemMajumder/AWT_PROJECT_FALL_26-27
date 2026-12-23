@@ -113,7 +113,7 @@ export default async function HelpPage() {
 
           <Section id="paying">
             <Question q="How can I pay?">
-              Products: cash on delivery or online. Pets: online or cash when you meet, but always within {PET_PAY_HOURS} hours. On this site the online payment is a demo, so no real money moves.
+              Products: cash on delivery or online. Pets: online, within {PET_PAY_HOURS} hours after the owner says yes. On this site the online payment is a demo, so no real money moves.
             </Question>
             <Question q="Where do you send my order?">We call your phone number to take the address, so keep the number right in <Link href="/account/settings" className="text-link">your settings</Link>.</Question>
             <Question q="Can I cancel?">Yes, as long as you have not paid. Open the order and press Cancel order.</Question>
