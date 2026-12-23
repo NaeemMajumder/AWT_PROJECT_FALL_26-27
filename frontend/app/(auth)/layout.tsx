@@ -10,9 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto w-full max-w-105 py-10 md:my-auto">{children}</main>
       </div>
-      <div className="relative max-lg:hidden">
+      <aside aria-label="Photo" className="relative max-lg:hidden">
         <Image src="/photos/login.jpg" alt="A happy young dog looking at the camera" fill priority sizes="46vw" className="object-cover" />
-      </div>
+      </aside>
     </div>
   );
 }
