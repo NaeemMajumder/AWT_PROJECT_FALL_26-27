@@ -47,7 +47,7 @@ export default async function VetPage({ params }: PageProps<"/vets/[id]">) {
               items={[
                 ["Fee", Number(vet.fee) === 0 ? "Free" : `${taka(vet.fee)} for ${vet.slot_minutes} minutes`],
                 ["Working hours", `${clock(vet.work_start)} to ${clock(vet.work_end)}`],
-                ["How you meet", vet.modes.map((mode) => (mode === "online" ? "Video call" : "At the chamber")).join(" or ")],
+                ["How you meet", vet.modes.length === 2 ? "Video call or at the chamber" : vet.modes[0] === "online" ? "Video call only" : "At the chamber only"],
                 ["Chamber", `${vet.chamber_address}, ${vet.upazila}, ${vet.district}`],
                 ["BVC number", vet.registration_no],
               ]}

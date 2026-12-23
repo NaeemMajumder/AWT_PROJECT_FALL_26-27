@@ -66,6 +66,16 @@
     cursor: pointer;
   }
 
+  /* Browsers let a fieldset grow past its box */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* Long words and scrolling rows stay inside their column */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+
   button:disabled {
     cursor: not-allowed;
   }
