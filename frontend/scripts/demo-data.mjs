@@ -93,6 +93,14 @@ async function main() {
     await call("PATCH", `/admin/vets/${vet.id}/review`, { token: admin, body: { status: "approved" } });
   }
 
+  // The basic listings have no photos, so they make room for the new ones
+  for (const token of [rahim, karim, sabbir, nusrat]) {
+    for (const pet of await call("GET", "/pets/my", { token })) if (pet.status === "available") await call("DELETE", `/pets/${pet.id}`, { token });
+  }
+  for (const token of [sabbir, nusrat]) {
+    for (const product of await call("GET", "/products/my", { token })) await call("PATCH", `/products/${product.id}`, { token, body: { is_active: false } });
+  }
+
   // Pets. The last one in this list is shown first on the site.
   const species = Object.fromEntries((await call("GET", "/species")).map((item) => [item.name, item.id]));
   // owner, kind, photo, title, breed, gender, months old, price (0 is adoption), district, area, rescued
