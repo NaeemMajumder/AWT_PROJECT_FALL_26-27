@@ -13,12 +13,12 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-white md:border-b-0">
         <div className="shell flex flex-wrap items-center gap-x-6 gap-y-2.5 py-2.5 md:h-20 md:flex-nowrap md:py-0">
           <Logo className="h-9 shrink-0 md:h-12" />
-          <div className="order-last w-full md:order-none md:mx-auto md:max-w-xl md:flex-1">
+          <div className="order-last w-full min-w-0 md:order-none md:mx-auto md:max-w-xl md:flex-1">
             <Suspense fallback={<div className="h-12 rounded-control border-2 border-navy" />}>
               <Search />
             </Suspense>
           </div>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
             <Suspense fallback={<div className="h-11 w-24" />}>
               <SignedInOnly>
                 <BellButton />

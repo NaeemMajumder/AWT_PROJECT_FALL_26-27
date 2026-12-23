@@ -16,7 +16,7 @@ export async function AccountMenu() {
         <Link href="/login" className={buttonClass("plain", "md", "max-sm:!px-3")}>
           Log in
         </Link>
-        <Link href="/register" className={buttonClass("primary", "md", "max-md:hidden")}>
+        <Link href="/register" className={buttonClass("primary", "md", "max-md:hidden whitespace-nowrap")}>
           Create account
         </Link>
       </div>
