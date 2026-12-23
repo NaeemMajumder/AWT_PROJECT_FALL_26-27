@@ -7,7 +7,7 @@ import type { Product } from "@/types/api";
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   return (
-    <article className="group relative">
+    <article className="group relative flex h-full flex-col">
       <ViewTransition name={`product-${product.id}`} share="photo" default="none">
         <div className="relative aspect-square overflow-hidden rounded-photo bg-wash">
           <Photo
@@ -20,8 +20,8 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           />
         </div>
       </ViewTransition>
-      <div className="pt-3">
-        <h3 className="line-clamp-2 min-h-[2.75em] font-semibold leading-snug">
+      <div className="flex flex-1 flex-col pt-3">
+        <h3 className="line-clamp-2 font-semibold leading-snug">
           <Link href={`/shop/${product.id}`} className="after:absolute after:inset-0 after:rounded-photo focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-teal-bright group-hover:underline underline-offset-3">
             {product.name}
           </Link>
@@ -29,7 +29,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         <p className="mt-0.5 truncate text-sm text-muted">
           {product.for_species ? `${categoryLabel(product.category)} for ${many(product.for_species)}` : categoryLabel(product.category)}
         </p>
-        <p className="mt-1.5 flex items-baseline justify-between gap-2">
+        <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1.5">
           <span className="text-lg font-bold text-navy">{taka(product.price)}</span>
           <Stock count={product.stock} />
         </p>

@@ -33,10 +33,10 @@ export function PetCard({ pet, priority }: { pet: Pet; priority?: boolean }) {
         <p className="mt-0.5 truncate text-[15px] text-body">
           {pet.breed}, {age(pet.birth_date)}
         </p>
-        <p className="mt-1.5 flex items-center gap-3 text-sm text-muted">
-          <span className="flex min-w-0 items-center gap-1">
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted">
+          <span className="flex items-center gap-1">
             <MapPin className="size-4 shrink-0" aria-hidden />
-            <span className="truncate">{pet.district}</span>
+            {pet.district}
           </span>
           {pet.vaccinated && (
             <span className="flex shrink-0 items-center gap-1 text-good">
