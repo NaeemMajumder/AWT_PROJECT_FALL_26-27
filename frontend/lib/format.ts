@@ -90,3 +90,9 @@ export function initials(name: string) {
     .map((word) => word[0]?.toUpperCase())
     .join("");
 }
+
+/** Dog becomes dogs, fish stays fish */
+export function many(kind: string) {
+  const word = kind.toLowerCase();
+  return word === "fish" || word.endsWith("s") ? word : word + "s";
+}

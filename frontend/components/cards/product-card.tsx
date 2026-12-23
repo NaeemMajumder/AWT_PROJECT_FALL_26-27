@@ -1,7 +1,7 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import { taka } from "@/lib/format";
+import { many, taka } from "@/lib/format";
 import { categoryLabel } from "@/lib/constants";
 import type { Product } from "@/types/api";
 
@@ -27,7 +27,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           </Link>
         </h3>
         <p className="mt-0.5 truncate text-sm text-muted">
-          {product.for_species ? `${categoryLabel(product.category)} for ${product.for_species.toLowerCase()}s` : categoryLabel(product.category)}
+          {product.for_species ? `${categoryLabel(product.category)} for ${many(product.for_species)}` : categoryLabel(product.category)}
         </p>
         <p className="mt-1.5 flex items-baseline justify-between gap-2">
           <span className="text-lg font-bold text-navy">{taka(product.price)}</span>
