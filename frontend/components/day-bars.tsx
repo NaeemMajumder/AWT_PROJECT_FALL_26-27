@@ -1,0 +1,63 @@
+"use client";
+
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { taka } from "@/lib/format";
+
+export interface DayValue {
+  /** Short name for the axis, like 24 Dec */
+  label: string;
+  value: number;
+}
+
+interface Props {
+  data: DayValue[];
+  /** What one bar means, for the tooltip and for screen readers */
+  name: string;
+  money?: boolean;
+}
+
+/** One bar per day, one colour, because there is only one thing to compare */
+export function DayBars({ data, name, money }: Props) {
+  const show = (value: number) => (money ? taka(value) : String(value));
+  const short = (value: number) => (money && value >= 1000 ? `৳${value / 1000}k` : show(value));
+
+  return (
+    <figure className="m-0">
+      <div className="h-60 w-full" aria-hidden>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+            <CartesianGrid vertical={false} stroke="#e7ebf2" />
+            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#b9c3d3" }} tick={{ fill: "#65718a", fontSize: 13 }} interval="preserveStartEnd" minTickGap={18} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={48} tick={{ fill: "#65718a", fontSize: 13 }} tickFormatter={short} />
+            <Tooltip
+              cursor={{ fill: "#eef2fb" }}
+              isAnimationActive={false}
+              content={({ active, payload, label }) =>
+                active && payload?.length ? (
+                  <div className="rounded-control border border-line bg-white px-3 py-2 text-[15px] shadow-lg">
+                    <p className="text-muted">{label}</p>
+                    <p className="font-bold text-ink">
+                      {show(Number(payload[0].value))} <span className="font-normal text-body">{name}</span>
+                    </p>
+                  </div>
+                ) : null
+              }
+            />
+            <Bar dataKey="value" fill="#0a2463" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <table className="sr-only">
+        <caption>{name} by day</caption>
+        <tbody>
+          {data.map((day) => (
+            <tr key={day.label}>
+              <th scope="row">{day.label}</th>
+              <td>{show(day.value)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+}
