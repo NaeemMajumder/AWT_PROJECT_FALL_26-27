@@ -26,7 +26,7 @@ export default async function CheckoutPage() {
             <>
               <div className="flex items-baseline justify-between">
                 <h2 className="text-lg font-bold">Your order</h2>
-                <Link href="/cart" className="text-link text-[15px]">
+                <Link href="/cart" className="text-link inline-block py-0.5 text-[15px]">
                   Change
                 </Link>
               </div>

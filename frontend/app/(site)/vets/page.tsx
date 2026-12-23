@@ -45,6 +45,7 @@ export default async function VetsPage({ searchParams }: PageProps<"/vets">) {
           </FilterPanel>
         </aside>
         <section aria-label="Results">
+          <h2 className="sr-only">Results</h2>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite">{found.length ? plural(found.length, "vet") : "Nobody found"}</p>
             <div className="max-lg:hidden">

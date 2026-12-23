@@ -78,6 +78,7 @@ export default async function PetsPage({ searchParams }: PageProps<"/pets">) {
         </aside>
 
         <section aria-label="Results">
+          <h2 className="sr-only">Results</h2>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite">
               {list.total === 0 ? "Nothing found" : list.pages > 1 ? `${list.from} to ${list.to} of ${plural(list.total, "pet")}` : plural(list.total, "pet")}
