@@ -97,7 +97,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
             const done = index < at;
             return (
               <li key={step} className="relative text-center" aria-current={index === at - 1 ? "step" : undefined}>
-                {index > 0 && <span className={clsx("absolute right-1/2 top-3.5 h-1 w-full -translate-y-1/2", done ? "bg-good" : "bg-line")} aria-hidden />}
+                {index > 0 && <span className={clsx("absolute left-[calc(-50%+1.125rem)] right-[calc(50%+1.125rem)] top-3.5 h-0.5 -translate-y-1/2", done ? "bg-good" : "bg-line")} aria-hidden />}
                 <span className={clsx("relative mx-auto grid size-7 place-items-center rounded-full text-sm font-bold", done ? "bg-good text-white" : "border-2 border-line bg-white text-muted")}>
                   {done ? <Check className="size-4.5" strokeWidth={3} aria-hidden /> : index + 1}
                 </span>
