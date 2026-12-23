@@ -25,6 +25,9 @@ export function Dialog({ open, onClose, title, sheet, wide, children, footer }: 
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
+      // Start in the first field on a computer. On a phone that would open the keyboard over everything.
+      const field = window.matchMedia("(pointer: fine)").matches && dialog.querySelector<HTMLElement>("[data-autofocus]");
+      (field || dialog.querySelector<HTMLElement>("h2"))?.focus();
       document.body.style.overflow = "hidden";
     }
     if (!open && dialog.open) dialog.close();
@@ -48,7 +51,7 @@ export function Dialog({ open, onClose, title, sheet, wide, children, footer }: 
       {open && (
         <>
           <header className="flex items-center justify-between gap-4 border-b border-line py-3 pl-5 pr-3">
-            <h2 id={titleId} className="text-lg font-bold">
+            <h2 id={titleId} tabIndex={-1} className="text-lg font-bold outline-none">
               {title}
             </h2>
             <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-control text-muted hover:bg-wash hover:text-ink">
