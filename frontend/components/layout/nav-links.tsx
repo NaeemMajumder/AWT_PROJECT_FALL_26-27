@@ -24,14 +24,14 @@ export function NavLinks() {
   }
 
   return (
-    <ul className="flex items-stretch gap-7">
+    <ul className="flex items-stretch gap-5 lg:gap-7">
       {links.map((link) => (
-        <li key={link.href}>
+        <li key={link.href} className={link.href === "/help" ? "max-lg:hidden" : undefined}>
           <Link
             href={link.href}
             aria-current={active(link.href) ? "page" : undefined}
             className={clsx(
-              "flex h-12 items-center border-b-3 border-t-3 border-t-transparent font-semibold transition-colors",
+              "flex h-12 items-center whitespace-nowrap border-b-3 border-t-3 border-t-transparent font-semibold transition-colors",
               active(link.href) ? "border-b-teal-bright text-navy" : "border-b-transparent text-body hover:text-navy",
             )}
           >
