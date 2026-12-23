@@ -34,10 +34,10 @@ export function DayBars({ data, name, money }: Props) {
     <figure className="m-0">
       <div className="h-60 w-full" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+          <BarChart data={data} accessibilityLayer={false} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
             <CartesianGrid vertical={false} stroke="#e7ebf2" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#b9c3d3" }} tick={{ fill: "#65718a", fontSize: 13 }} interval="preserveStartEnd" minTickGap={18} />
-            <YAxis ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} width={48} tick={{ fill: "#65718a", fontSize: 13 }} tickFormatter={short} />
+            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#b9c3d3" }} tick={{ fill: "#5f6b84", fontSize: 13 }} interval="preserveStartEnd" minTickGap={18} />
+            <YAxis ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} width={48} tick={{ fill: "#5f6b84", fontSize: 13 }} tickFormatter={short} />
             <Tooltip
               cursor={{ fill: "#eef2fb" }}
               isAnimationActive={false}
