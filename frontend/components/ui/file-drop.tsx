@@ -12,11 +12,13 @@ interface Props {
   file: File | null;
   onFile: (file: File | null) => void;
   error?: string;
+  /** Tells the form to wait while a big photo is made smaller */
+  onBusy?: (busy: boolean) => void;
   /** Also takes a PDF, for papers */
   document?: boolean;
 }
 
-export function FileDrop({ id, file, onFile, error, document: allowPdf }: Props) {
+export function FileDrop({ id, file, onFile, onBusy, error, document: allowPdf }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,12 +46,14 @@ export function FileDrop({ id, file, onFile, error, document: allowPdf }: Props)
       return;
     }
     setBusy(true);
+    onBusy?.(true);
     try {
       onFile(await shrinkPhoto(chosen));
     } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : "This file did not work. Choose another one.");
     } finally {
       setBusy(false);
+      onBusy?.(false);
       if (input.current) input.current.value = "";
     }
   }

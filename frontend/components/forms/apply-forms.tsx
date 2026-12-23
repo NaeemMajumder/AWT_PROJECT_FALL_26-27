@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
@@ -11,18 +10,18 @@ import { Notice } from "@/components/ui/notice";
 import { applyAsSeller, applyAsVet } from "@/lib/actions/seller";
 import { DISTRICTS } from "@/lib/constants";
 import { sellerApplySchema, vetApplySchema } from "@/lib/schemas";
+import { usePhoto } from "./use-photo";
 import { useServerForm } from "./use-server-form";
 
 export function SellerApplyForm({ shopName, type }: { shopName?: string; type?: "individual" | "shop" }) {
   const router = useRouter();
-  const [paper, setPaper] = useState<File | null>(null);
-  const [paperError, setPaperError] = useState<string>();
+  const photo = usePhoto();
   const { form, submit, busy, error, problem } = useServerForm(
     sellerApplySchema,
     { shop_name: shopName ?? "", seller_type: type ?? "individual" },
     async (values) => {
-      const result = await applyAsSeller(values, paper);
-      if (!result.ok) setPaperError(result.fields?.photo);
+      const result = await applyAsSeller(values, photo.file);
+      if (!result.ok) photo.setError(result.fields?.photo);
       return result;
     },
     (_, message) => {
@@ -49,19 +48,10 @@ export function SellerApplyForm({ shopName, type }: { shopName?: string; type?: 
         <p className="mb-1.5 font-semibold text-ink">
           Trade licence or NID <span className="font-normal text-muted">(optional)</span>
         </p>
-        <FileDrop
-          id="document"
-          document
-          file={paper}
-          error={paperError}
-          onFile={(file) => {
-            setPaper(file);
-            setPaperError(undefined);
-          }}
-        />
+        <FileDrop id="document" document {...photo.drop} />
         <p className="mt-2 text-sm text-muted">With a paper we can approve you faster. Only our team sees it.</p>
       </div>
-      <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy} busyText="Sending">
+      <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy || photo.loading} busyText={photo.loading ? "Getting the photo ready" : "Sending"}>
         Send application
       </Button>
     </form>

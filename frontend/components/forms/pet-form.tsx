@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,12 +14,12 @@ import { DISTRICTS } from "@/lib/constants";
 import { many } from "@/lib/format";
 import { petSchema } from "@/lib/schemas";
 import type { Species } from "@/types/api";
+import { usePhoto } from "./use-photo";
 import { useServerForm } from "./use-server-form";
 
 export function PetForm({ species, canSell, today }: { species: Species[]; canSell: boolean; today: string }) {
   const router = useRouter();
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoError, setPhotoError] = useState<string>();
+  const photo = usePhoto();
   const { form, submit, busy, error, problem } = useServerForm(
     petSchema,
     {
@@ -37,8 +36,8 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       price: "",
     },
     async (values) => {
-      const result = await createPet(values, photo);
-      if (!result.ok) setPhotoError(result.fields?.photo);
+      const result = await createPet(values, photo.file);
+      if (!result.ok) photo.setError(result.fields?.photo);
       return result;
     },
     (_, message) => {
@@ -71,15 +70,7 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
 
       <section>
         <h2 className="mb-3 text-lg font-bold">Photo</h2>
-        <FileDrop
-          id="photo"
-          file={photo}
-          error={photoError}
-          onFile={(file) => {
-            setPhoto(file);
-            setPhotoError(undefined);
-          }}
-        />
+        <FileDrop id="photo" {...photo.drop} />
         <p className="mt-2 text-sm text-muted">A clear photo in daylight gets the most requests. Show the whole pet.</p>
       </section>
 
@@ -154,7 +145,7 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       </section>
 
       <div className="border-t border-line pt-6">
-        <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy} busyText="Sending">
+        <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy || photo.loading} busyText={photo.loading ? "Getting the photo ready" : "Sending"}>
           Send for checking
         </Button>
         <p className="mt-3 text-[15px] text-muted">Our team looks at every pet before it goes live. You see the answer in your listings.</p>

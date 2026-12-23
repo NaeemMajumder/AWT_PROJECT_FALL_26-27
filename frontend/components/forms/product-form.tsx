@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input, MoneyInput, Select, Textarea } from "@/components/ui/field";
@@ -11,18 +10,18 @@ import { createProduct, updateProduct } from "@/lib/actions/seller";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { productSchema, productUpdateSchema } from "@/lib/schemas";
 import type { Product } from "@/types/api";
+import { usePhoto } from "./use-photo";
 import { useServerForm } from "./use-server-form";
 
 export function NewProductForm({ kinds }: { kinds: string[] }) {
   const router = useRouter();
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoError, setPhotoError] = useState<string>();
+  const photo = usePhoto();
   const { form, submit, busy, error, problem } = useServerForm(
     productSchema,
     { name: "", category: "", for_species: "", description: "", price: "", stock: "" },
     async (values) => {
-      const result = await createProduct(values, photo);
-      if (!result.ok) setPhotoError(result.fields?.photo);
+      const result = await createProduct(values, photo.file);
+      if (!result.ok) photo.setError(result.fields?.photo);
       return result;
     },
     (_, message) => {
@@ -38,15 +37,7 @@ export function NewProductForm({ kinds }: { kinds: string[] }) {
         <h2 className="mb-1.5 font-semibold text-ink">
           Photo <span className="font-normal text-muted">(optional)</span>
         </h2>
-        <FileDrop
-          id="photo"
-          file={photo}
-          error={photoError}
-          onFile={(file) => {
-            setPhoto(file);
-            setPhotoError(undefined);
-          }}
-        />
+        <FileDrop id="photo" {...photo.drop} />
       </div>
       <Field id="name" label="Product name" hint="Say what it is and the size, like “Cat food, tuna, 1.5 kg”" error={error("name")}>
         <Input id="name" maxLength={100} error={error("name")} {...form.register("name")} />
@@ -81,7 +72,7 @@ export function NewProductForm({ kinds }: { kinds: string[] }) {
         <Textarea id="description" rows={5} maxLength={1000} error={error("description")} {...form.register("description")} />
       </Field>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" busy={busy} busyText="Adding">
+        <Button type="submit" size="lg" busy={busy || photo.loading} busyText={photo.loading ? "Getting the photo ready" : "Adding"}>
           Add to my shop
         </Button>
         <ButtonLink href="/seller/products" look="plain" size="lg">
