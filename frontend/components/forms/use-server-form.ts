@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTransition } from "react";
-import { useForm, type DefaultValues, type FieldValues, type Path } from "react-hook-form";
+import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import type { Result } from "@/lib/actions/result";
@@ -15,7 +15,8 @@ export function useServerForm<Schema extends z.ZodType<FieldValues, FieldValues>
   schema: Schema,
   defaultValues: DefaultValues<z.input<Schema>>,
   action: (values: z.output<Schema>) => Promise<Result<Data>>,
-  onDone: (data: Data, message: string) => void,
+  onDone: (data: Data, message: string, form: UseFormReturn<z.input<Schema>, unknown, z.output<Schema>>) => void,
+  onFail?: (status: number | undefined, form: UseFormReturn<z.input<Schema>, unknown, z.output<Schema>>) => void,
 ) {
   const form = useForm<z.input<Schema>, unknown, z.output<Schema>>({
     // The library's types can not follow a generic schema
@@ -30,7 +31,8 @@ export function useServerForm<Schema extends z.ZodType<FieldValues, FieldValues>
     form.clearErrors("root");
     start(async () => {
       const result = await action(values);
-      if (result.ok) return onDone(result.data, result.message);
+      if (result.ok) return onDone(result.data, result.message, form);
+      onFail?.(result.status, form);
       const fields = Object.entries(result.fields ?? {});
       for (const [name, message] of fields) form.setError(name as Path<z.input<Schema>>, { message }, { shouldFocus: true });
       form.setError("root", { message: result.error });

@@ -14,10 +14,10 @@ import { auctionSchema } from "@/lib/schemas";
 
 export function AuctionButton({ pets }: { pets: { id: string; title: string; price: number }[] }) {
   const [open, setOpen] = useState(false);
-  const { form, submit, busy, error, problem } = useServerForm(auctionSchema, { pet_id: "", start_price: String(MIN_START_PRICE), duration_hours: "24" }, requestAuction, (_, message) => {
+  const { form, submit, busy, error, problem } = useServerForm(auctionSchema, { pet_id: "", start_price: String(MIN_START_PRICE), duration_hours: "24" }, requestAuction, (_, message, filled) => {
     toast.success(message);
     setOpen(false);
-    form.reset();
+    filled.reset();
   });
 
   return (

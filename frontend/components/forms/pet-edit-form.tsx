@@ -18,9 +18,9 @@ export function PetEditForm({ pet }: { pet: Pet }) {
     petUpdateSchema,
     { title: pet.title, breed: pet.breed, district: pet.district, area: pet.area, vaccinated: pet.vaccinated ? "yes" : "no", price: String(Number(pet.price)) },
     (values) => updatePet(pet.id, adoption, values),
-    (_, message) => {
+    (_, message, filled) => {
       toast.success(message);
-      form.reset(form.getValues());
+      filled.reset(filled.getValues());
       router.refresh();
     },
   );

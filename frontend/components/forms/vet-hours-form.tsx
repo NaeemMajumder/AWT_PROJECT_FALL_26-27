@@ -25,9 +25,9 @@ export function VetHoursForm({ vet }: { vet: VetProfile }) {
       modes: vet.modes,
     },
     saveVetProfile,
-    (_, message) => {
+    (_, message, filled) => {
       toast.success(message);
-      form.reset(form.getValues());
+      filled.reset(filled.getValues());
       router.refresh();
     },
   );

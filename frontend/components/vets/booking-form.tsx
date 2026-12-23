@@ -30,16 +30,14 @@ export function BookingForm({ vet, species, days }: Props) {
   const { form, submit, busy, error, problem } = useServerForm(
     bookingSchema,
     { vet_id: vet.id, species_id: "", pet_name: "", problem_note: "", date: days[0], start_time: "", mode: vet.modes.length === 1 ? vet.modes[0] : ("" as "online") },
-    async (values) => {
-      const result = await bookVisit(values);
+    bookVisit,
+    (_, _message, filled) => setDone({ date: filled.getValues("date"), start: filled.getValues("start_time") }),
+    (status, filled) => {
+      if (status !== 409) return;
       // Someone else took the time while this person was typing
-      if (!result.ok && result.status === 409) {
-        form.setValue("start_time", "");
-        setRound((n) => n + 1);
-      }
-      return result;
+      filled.setValue("start_time", "");
+      setRound((n) => n + 1);
     },
-    () => setDone({ date: form.getValues("date"), start: form.getValues("start_time") }),
   );
   const [date, start, mode] = useWatch({ control: form.control, name: ["date", "start_time", "mode"] });
 

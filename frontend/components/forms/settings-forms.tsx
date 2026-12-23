@@ -12,9 +12,9 @@ import { useServerForm } from "./use-server-form";
 
 export function ProfileForm({ name, phone, email }: { name: string; phone: string; email: string }) {
   const router = useRouter();
-  const { form, submit, busy, error, problem } = useServerForm(profileSchema, { name, phone }, saveProfile, (_, message) => {
+  const { form, submit, busy, error, problem } = useServerForm(profileSchema, { name, phone }, saveProfile, (_, message, filled) => {
     toast.success(message);
-    form.reset(form.getValues());
+    filled.reset(filled.getValues());
     router.refresh();
   });
   return (
@@ -37,9 +37,9 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
 }
 
 export function PasswordForm() {
-  const { form, submit, busy, error, problem } = useServerForm(passwordSchema, { old_password: "", new_password: "", confirm: "" }, changePassword, (_, message) => {
+  const { form, submit, busy, error, problem } = useServerForm(passwordSchema, { old_password: "", new_password: "", confirm: "" }, changePassword, (_, message, filled) => {
     toast.success(message);
-    form.reset();
+    filled.reset();
   });
   return (
     <form onSubmit={submit} noValidate className="max-w-md space-y-5">
