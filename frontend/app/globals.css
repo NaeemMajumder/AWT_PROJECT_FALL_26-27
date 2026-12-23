@@ -11,7 +11,7 @@
   --color-teal-bright: #05a3b8;
   --color-teal-soft: #e5f5f7;
 
-  /* Only for auctions and time limits */
+  /* Only for the button that buys, bids or pays, and for auction clocks */
   --color-sun: #ffc23d;
   --color-sun-soft: #fff5dc;
 

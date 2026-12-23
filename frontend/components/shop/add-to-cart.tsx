@@ -32,7 +32,7 @@ export function AddToCart({ productId, stock, loggedIn, bar }: Props) {
 
   if (!loggedIn) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(`/shop/${productId}`)}`} className={buttonClass("primary", "lg", bar ? "flex-1" : "w-full")}>
+      <Link href={`/login?next=${encodeURIComponent(`/shop/${productId}`)}`} className={buttonClass("sun", "lg", bar ? "flex-1" : "w-full")}>
         Log in to buy
       </Link>
     );
@@ -55,7 +55,7 @@ export function AddToCart({ productId, stock, loggedIn, bar }: Props) {
   return (
     <div className={bar ? "flex flex-1 items-center gap-3" : "flex items-center gap-3"}>
       {!bar && <Quantity value={quantity} max={stock} onChange={setQuantity} disabled={busy} size="lg" />}
-      <Button size="lg" className="flex-1" busy={busy} busyText="Adding" onClick={add}>
+      <Button look="sun" size="lg" className="flex-1" busy={busy} busyText="Adding" onClick={add}>
         {added ? <Check className="size-5" aria-hidden /> : <ShoppingCart className="size-5" aria-hidden />}
         {added ? "Added" : "Add to cart"}
       </Button>

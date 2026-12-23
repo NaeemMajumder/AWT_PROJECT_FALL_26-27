@@ -37,7 +37,7 @@ export function RequestPanel({ petId, adoption, loggedIn, bar }: Props) {
 
   if (!loggedIn) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(`/pets/${petId}`)}`} className={buttonClass("primary", "lg", bar ? "flex-1" : "w-full")}>
+      <Link href={`/login?next=${encodeURIComponent(`/pets/${petId}`)}`} className={buttonClass("sun", "lg", bar ? "flex-1" : "w-full")}>
         Log in to {adoption ? "adopt" : "buy"}
       </Link>
     );
@@ -45,7 +45,7 @@ export function RequestPanel({ petId, adoption, loggedIn, bar }: Props) {
 
   return (
     <>
-      <Button size="lg" className={bar ? "flex-1" : "w-full"} onClick={() => setOpen(true)}>
+      <Button look="sun" size="lg" className={bar ? "flex-1" : "w-full"} onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog
