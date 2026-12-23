@@ -54,8 +54,9 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           <h1 className="text-[2rem] font-bold leading-tight tracking-tight">{product.name}</h1>
-          <p className="mt-2">
-            <Rating average={reviews.average_rating} total={reviews.total} /> {reviews.total > 0 && <span className="text-muted">for this seller</span>}
+          <p className="mt-2 flex items-center gap-1.5">
+            <Rating average={reviews.average_rating} total={reviews.total} />
+            {reviews.total > 0 && <span className="text-muted">for this seller</span>}
           </p>
           <p className="mt-4 flex items-baseline gap-4">
             <span className="text-3xl font-bold text-navy">{taka(product.price)}</span>
