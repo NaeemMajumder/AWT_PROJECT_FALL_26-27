@@ -29,17 +29,30 @@ export function useFilter() {
   return { get: (key: string) => params.get(key) ?? "", set, busy };
 }
 
+interface PanelProps {
+  active: number;
+  total: number;
+  noun: string;
+  clear: string;
+  /** Sits next to the button on phones, so both stay in one row */
+  beside?: ReactNode;
+  children: ReactNode;
+}
+
 /** Beside the list on a computer. On phones and tablets it opens in a sheet with the result count on the button. */
-export function FilterPanel({ active, total, noun, clear, children }: { active: number; total: number; noun: string; clear: string; children: ReactNode }) {
+export function FilterPanel({ active, total, noun, clear, beside, children }: PanelProps) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   return (
     <>
       <div className="max-lg:hidden">{children}</div>
-      <Button look="outline" className="w-full lg:hidden" onClick={() => setOpen(true)}>
-        <SlidersHorizontal className="size-5" aria-hidden />
-        Filters{active > 0 && ` (${active})`}
-      </Button>
+      <div className="grid grid-cols-2 gap-3 lg:hidden">
+        <Button look="outline" className={beside ? undefined : "col-span-2"} onClick={() => setOpen(true)}>
+          <SlidersHorizontal className="size-5" aria-hidden />
+          Filters{active > 0 && ` (${active})`}
+        </Button>
+        {beside}
+      </div>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
@@ -296,8 +309,8 @@ export function SortSelect({ options }: { options: { value: string; label: strin
   const { get, set } = useFilter();
   return (
     <label className="flex items-center gap-2.5">
-      <span className="text-[15px] text-muted max-sm:sr-only">Sort by</span>
-      <select className="field !min-h-11 !w-auto !py-2 font-semibold" value={get("sort")} onChange={(event) => set({ sort: event.target.value })}>
+      <span className="text-[15px] text-muted max-lg:sr-only">Sort by</span>
+      <select className="field !min-h-11 truncate !py-2 font-semibold lg:!w-auto" value={get("sort")} onChange={(event) => set({ sort: event.target.value })}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

@@ -40,14 +40,16 @@ export default async function VetsPage({ searchParams }: PageProps<"/vets">) {
 
       <div className="mt-7 grid gap-x-10 gap-y-5 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside aria-label="Filters">
-          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "vet" : "vets"} clear="/vets">
+          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "vet" : "vets"} clear="/vets" beside={<SortSelect options={VET_SORTS} />}>
             <VetFilterFields facets={facets} />
           </FilterPanel>
         </aside>
         <section aria-label="Results">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite">{found.length ? plural(found.length, "vet") : "Nobody found"}</p>
-            <SortSelect options={VET_SORTS} />
+            <div className="max-lg:hidden">
+              <SortSelect options={VET_SORTS} />
+            </div>
           </div>
           {chips.length > 0 && (
             <div className="mb-4">

@@ -72,7 +72,7 @@ export default async function PetsPage({ searchParams }: PageProps<"/pets">) {
 
       <div className="mt-6 grid gap-x-10 gap-y-5 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside aria-label="Filters">
-          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "pet" : "pets"} clear={clear}>
+          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "pet" : "pets"} clear={clear} beside={<SortSelect options={PET_SORTS} />}>
             <PetFilterFields facets={facets} />
           </FilterPanel>
         </aside>
@@ -82,7 +82,9 @@ export default async function PetsPage({ searchParams }: PageProps<"/pets">) {
             <p aria-live="polite">
               {list.total === 0 ? "Nothing found" : list.pages > 1 ? `${list.from} to ${list.to} of ${plural(list.total, "pet")}` : plural(list.total, "pet")}
             </p>
-            <SortSelect options={PET_SORTS} />
+            <div className="max-lg:hidden">
+              <SortSelect options={PET_SORTS} />
+            </div>
           </div>
           {chips.length > 0 && (
             <div className="mb-6">

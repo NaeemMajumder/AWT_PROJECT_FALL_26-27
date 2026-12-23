@@ -47,7 +47,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
 
       <div className="mt-6 grid gap-x-10 gap-y-5 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside aria-label="Filters">
-          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "product" : "products"} clear={clear}>
+          <FilterPanel active={chips.length} total={found.length} noun={found.length === 1 ? "product" : "products"} clear={clear} beside={<SortSelect options={SHOP_SORTS} />}>
             <ShopFilterFields facets={facets} />
           </FilterPanel>
         </aside>
@@ -56,7 +56,9 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
             <p aria-live="polite">
               {list.total === 0 ? "Nothing found" : list.pages > 1 ? `${list.from} to ${list.to} of ${plural(list.total, "product")}` : plural(list.total, "product")}
             </p>
-            <SortSelect options={SHOP_SORTS} />
+            <div className="max-lg:hidden">
+              <SortSelect options={SHOP_SORTS} />
+            </div>
           </div>
           {chips.length > 0 && (
             <div className="mb-6">
