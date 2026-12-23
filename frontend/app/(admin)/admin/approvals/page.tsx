@@ -187,17 +187,18 @@ async function Sellers({ page, href }: ListProps) {
               items={[
                 ["Sells as", seller.seller_type === "shop" ? "A shop" : "A person"],
                 ["Person", <Contact key="person" user={seller.user} />],
-                [
-                  "Paper",
-                  seller.document_path ? (
-                    <a key="paper" href={photo(seller.document_path)!} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1.5">
-                      <FileText className="size-5" aria-hidden />
-                      Open the document
-                    </a>
-                  ) : (
-                    "Not sent"
-                  ),
-                ],
+                // The API keeps the paper out of this answer for now, so its row only shows when it is there
+                ...(seller.document_path
+                  ? ([
+                      [
+                        "Paper",
+                        <a key="paper" href={photo(seller.document_path)!} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1.5">
+                          <FileText className="size-5" aria-hidden />
+                          Open the document
+                        </a>,
+                      ],
+                    ] as [string, ReactNode][])
+                  : []),
               ]}
             />
           </Item>

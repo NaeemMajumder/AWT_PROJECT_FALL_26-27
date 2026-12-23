@@ -210,7 +210,7 @@ export interface SellerProfile {
   user_id: string;
   shop_name: string;
   seller_type: "individual" | "shop";
-  document_path: string | null;
+  document_path?: string | null;
   status: ProfileStatus;
   reject_reason: string | null;
   created_at: string;
