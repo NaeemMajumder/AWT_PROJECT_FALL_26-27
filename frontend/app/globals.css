@@ -170,6 +170,34 @@
     padding-right: 2.25rem;
   }
 
+  /* A select that reads like a word in the sentence */
+  .pick {
+    field-sizing: content;
+    max-width: 100%;
+    appearance: none;
+    border: 0;
+    border-bottom: 0.08em solid var(--color-teal-bright);
+    border-radius: 4px 4px 0 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23047a8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      right 0.05em center / 0.55em no-repeat;
+    padding: 0 0.72em 0 0;
+    color: var(--color-teal);
+    font: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    line-height: 1.2;
+  }
+
+  .pick:hover {
+    background-color: var(--color-teal-soft);
+  }
+
+  .pick option {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
