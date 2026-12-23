@@ -26,10 +26,12 @@ export function Notice({
   return (
     <div role={tone === "bad" ? "alert" : "status"} className={clsx("flex gap-3 rounded-control p-4", look, className)}>
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div className="min-w-0 flex-1">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className={clsx("text-ink", title ? "mt-0.5" : "")}>{children}</div>}
-        {action && <div className="mt-3">{action}</div>}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="min-w-0 grow basis-60">
+          {title && <p className="font-semibold">{title}</p>}
+          {children && <div className={clsx("text-ink", title ? "mt-0.5" : "")}>{children}</div>}
+        </div>
+        {action}
       </div>
     </div>
   );
