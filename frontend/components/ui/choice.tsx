@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 
-interface ChoiceProps extends ComponentProps<"input"> {
+interface ChoiceProps extends Omit<ComponentProps<"input">, "title"> {
   title: ReactNode;
   note?: ReactNode;
   type?: "radio" | "checkbox";
