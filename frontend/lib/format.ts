@@ -96,3 +96,8 @@ export function many(kind: string) {
   const word = kind.toLowerCase();
   return word === "fish" || word.endsWith("s") ? word : word + "s";
 }
+
+/** Many people already write the area inside the address, so it is not added twice */
+export function chamber(vet: { chamber_address: string; upazila: string; district: string }) {
+  return [vet.upazila, vet.district].reduce((text, part) => (text.toLowerCase().includes(part.toLowerCase()) ? text : `${text}, ${part}`), vet.chamber_address);
+}

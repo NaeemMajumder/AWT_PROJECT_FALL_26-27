@@ -15,7 +15,7 @@ import { reviewAuction, reviewPerson, reviewPet } from "@/lib/actions/admin";
 import { getPeople, getSummary } from "@/lib/admin";
 import { apiAsUser } from "@/lib/api";
 import { one, paginate, withQuery } from "@/lib/catalog";
-import { age, ageInWeeks, photo, plural, taka, timeAgo } from "@/lib/format";
+import { age, ageInWeeks, chamber, photo, plural, taka, timeAgo } from "@/lib/format";
 import type { AuctionRequest, Pet, SellerProfile, User, VetProfile } from "@/types/api";
 
 export const metadata: Metadata = { title: "Approvals" };
@@ -233,7 +233,7 @@ async function Vets({ page, href }: ListProps) {
               items={[
                 ["BVC number", <span key="bvc" className="select-all">{vet.registration_no}</span>],
                 ["Treats", vet.specialisation],
-                ["Chamber", `${vet.chamber_address}, ${vet.upazila}, ${vet.district}`],
+                ["Chamber", chamber(vet)],
                 ["Fee", Number(vet.fee) ? taka(vet.fee) : "Free"],
                 ["Person", <Contact key="person" user={vet.user} />],
               ]}

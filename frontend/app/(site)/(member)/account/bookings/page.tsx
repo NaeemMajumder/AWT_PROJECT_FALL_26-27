@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { cancelVisit } from "@/lib/actions/bookings";
 import { apiAsUser } from "@/lib/api";
 import { getVetReviews, getVets, one, paginate, withQuery } from "@/lib/catalog";
-import { clock, dayName, todayInDhaka } from "@/lib/format";
+import { chamber, clock, dayName, todayInDhaka } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import { dhakaNow } from "@/lib/slots";
 import type { Consultation } from "@/types/api";
@@ -61,7 +61,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/account
                     <Link href={`/vets/${visit.vet_id}`} className="font-semibold text-ink hover:underline">
                       {vetName(visit)}
                     </Link>
-                    {visit.mode === "online" ? ", video call" : `, ${visit.vet?.chamber_address}`}
+                    {visit.mode === "online" ? ", video call" : visit.vet && `, ${chamber(visit.vet)}`}
                   </p>
                   <p className="text-muted">
                     {visit.pet_name}, {visit.species?.name.toLowerCase()}: {visit.problem_note}

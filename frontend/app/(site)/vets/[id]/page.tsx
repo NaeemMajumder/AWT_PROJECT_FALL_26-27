@@ -11,7 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { Rating } from "@/components/ui/stars";
 import { BookingForm } from "@/components/vets/booking-form";
 import { getSpecies, getVet, getVetReviews } from "@/lib/catalog";
-import { clock, taka, todayInDhaka } from "@/lib/format";
+import { chamber, clock, taka, todayInDhaka } from "@/lib/format";
 import { getUser } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/vets/[id]">): Promise<Metadata> {
@@ -48,7 +48,7 @@ export default async function VetPage({ params }: PageProps<"/vets/[id]">) {
                 ["Fee", Number(vet.fee) === 0 ? "Free" : `${taka(vet.fee)} for ${vet.slot_minutes} minutes`],
                 ["Working hours", `${clock(vet.work_start)} to ${clock(vet.work_end)}`],
                 ["How you meet", vet.modes.length === 2 ? "Video call or at the chamber" : vet.modes[0] === "online" ? "Video call only" : "At the chamber only"],
-                ["Chamber", `${vet.chamber_address}, ${vet.upazila}, ${vet.district}`],
+                ["Chamber", chamber(vet)],
                 ["BVC number", vet.registration_no],
               ]}
             />
@@ -78,7 +78,7 @@ export default async function VetPage({ params }: PageProps<"/vets/[id]">) {
               <Notice title="This is your own page">Owners see your page like this. You can not book yourself.</Notice>
             ) : (
               <BookingForm
-                vet={{ id: vet.id, name, fee: vet.fee, modes: vet.modes, work_start: vet.work_start, work_end: vet.work_end, slot_minutes: vet.slot_minutes, chamber_address: `${vet.chamber_address}, ${vet.upazila}` }}
+                vet={{ id: vet.id, name, fee: vet.fee, modes: vet.modes, work_start: vet.work_start, work_end: vet.work_end, slot_minutes: vet.slot_minutes, chamber_address: chamber(vet) }}
                 species={species}
                 days={days}
               />
