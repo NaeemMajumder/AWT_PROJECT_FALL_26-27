@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/search">): 
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const q = one(await searchParams, "q").slice(0, 60);
-  const { pets, products, vets, auctions } = await searchAll(q);
+  const { pets, products, vets, auctions, close } = await searchAll(q);
   const vetReviews = await Promise.all(vets.slice(0, 3).map((vet) => getVetReviews(vet.id)));
   const total = pets.length + products.length + vets.length + auctions.length;
   const word = encodeURIComponent(q);
@@ -60,6 +60,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       <h1 className="page-title">
         {plural(total, "result")} for “{q}”
       </h1>
+      {close && <p className="mt-1.5">Nothing is written exactly like that. These come close.</p>}
       {jump.length > 1 && (
         <nav aria-label="Kinds of results" className="mt-4 flex flex-wrap gap-2">
           {jump.map((part) => (
