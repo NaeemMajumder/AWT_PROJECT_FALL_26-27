@@ -13,6 +13,7 @@ import { apiAsUser } from "@/lib/api";
 import { one } from "@/lib/catalog";
 import { clock, dayName, plural, todayInDhaka } from "@/lib/format";
 import { requireVet } from "@/lib/session";
+import { dhakaNow } from "@/lib/slots";
 import type { Consultation } from "@/types/api";
 
 export const metadata: Metadata = { title: "Schedule" };
@@ -31,6 +32,9 @@ export default async function VetPage({ searchParams }: PageProps<"/vet">) {
   const waiting = all.filter((visit) => visit.status === "pending" && visit.date >= today && visit.date !== day);
   const busy = new Map<string, number>();
   for (const visit of all) if (visit.status !== "cancelled") busy.set(visit.date, (busy.get(visit.date) ?? 0) + 1);
+  const now = dhakaNow();
+  const clockNow = `${String(Math.floor(now.minutes / 60)).padStart(2, "0")}:${String(now.minutes % 60).padStart(2, "0")}`;
+  const started = (visit: Consultation) => visit.date + visit.start_time.slice(0, 5) <= now.date + clockNow;
   const week = Array.from({ length: 7 }, (_, index) => shift(day, index - 3));
 
   return (
@@ -38,7 +42,7 @@ export default async function VetPage({ searchParams }: PageProps<"/vet">) {
       <Heading title="Schedule" action={<ButtonLink href="/vet/settings" look="outline">Hours and fee</ButtonLink>} />
 
       {waiting.length > 0 && (
-        <Notice tone="wait" className="mb-6" title={`${plural(waiting.length, "booking")} on other days wait for your answer`} action={<ButtonLink href={`/vet?day=${waiting[0].date}`} size="sm">Go to {dayName(waiting[0].date, "short")}</ButtonLink>} />
+        <Notice tone="wait" className="mb-6" title={waiting.length === 1 ? "A booking on another day waits for your answer" : `${waiting.length} bookings on other days wait for your answer`} action={<ButtonLink href={`/vet?day=${waiting[0].date}`} size="sm">Go to {dayName(waiting[0].date, "short")}</ButtonLink>} />
       )}
 
       <nav aria-label="Days" className="flex items-center gap-1.5">
@@ -83,7 +87,7 @@ export default async function VetPage({ searchParams }: PageProps<"/vet">) {
                   <h3 className="text-lg font-bold">
                     {visit.pet_name} <span className="font-normal text-body">({visit.species?.name.toLowerCase()})</span>
                   </h3>
-                  <Status of="booking" value={visit.status} />
+                  <Status of="visit" value={visit.status} />
                   <Badge>{visit.mode === "online" ? "Video call" : "Chamber"}</Badge>
                 </div>
                 <p className="mt-1.5 max-w-xl break-words">{visit.problem_note}</p>
@@ -95,7 +99,7 @@ export default async function VetPage({ searchParams }: PageProps<"/vet">) {
                       </ConfirmButton>
                     )}
                     {visit.status === "confirmed" && visit.mode === "online" && <JoinCall id={visit.id} date={visit.date} start={visit.start_time} end={visit.end_time} />}
-                    {visit.status === "confirmed" && (
+                    {visit.status === "confirmed" && started(visit) && (
                       <ConfirmButton size="md" action={changeVisit.bind(null, visit.id, "complete")} title={`Is the visit with ${visit.pet_name} finished?`} question="The owner can then write a review. You can not open it again." confirmLabel="Yes, it is finished" cancelLabel="Not yet">
                         Mark as finished
                       </ConfirmButton>

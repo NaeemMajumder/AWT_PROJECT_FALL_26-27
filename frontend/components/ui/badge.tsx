@@ -80,13 +80,16 @@ const booking: Record<ConsultationStatus, [Tone, string]> = {
   cancelled: ["quiet", "Cancelled"],
 };
 
+// The same booking, seen by the vet
+const visit: typeof booking = { ...booking, pending: ["wait", "Needs your answer"] };
+
 const profile: Record<ProfileStatus, [Tone, string]> = {
   pending: ["wait", "Being checked"],
   approved: ["good", "Approved"],
   rejected: ["bad", "Not approved"],
 };
 
-const all = { pet, request, order, auction, booking, profile };
+const all = { pet, request, order, auction, booking, visit, profile };
 
 export function Status<K extends keyof typeof all>({ of, value }: { of: K; value: keyof (typeof all)[K] }) {
   const [tone, label] = all[of][value] as [Tone, string];
