@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { productSchema, productUpdateSchema, sellerApplySchema, vetApplySchema, vetProfileSchema } from "@/lib/schemas";
@@ -20,7 +20,6 @@ export async function createProduct(input: unknown, image: File | null): Promise
   if (image) body.append("image", image, image.type === "image/png" ? "photo.png" : "photo.jpg");
   return run(async () => {
     await api("/products", { method: "POST", body, auth: true });
-    updateTag("products");
     revalidatePath("/seller", "layout");
     return { message: "Your product is in the shop", data: undefined };
   });
@@ -31,7 +30,6 @@ export async function updateProduct(id: string, input: unknown): Promise<Result>
   if (!form.success) return invalid(form.error);
   return run(async () => {
     await api(`/products/${id}`, { method: "PATCH", body: { ...form.data, price: Number(form.data.price), stock: Number(form.data.stock) }, auth: true });
-    updateTag("products");
     revalidatePath("/seller", "layout");
     return { message: "Changes saved", data: undefined };
   });
@@ -40,7 +38,6 @@ export async function updateProduct(id: string, input: unknown): Promise<Result>
 export async function showProduct(id: string, active: boolean) {
   return run(async () => {
     await api(`/products/${id}`, { method: "PATCH", body: { is_active: active }, auth: true });
-    updateTag("products");
     revalidatePath("/seller", "layout");
     return { message: active ? "The product is back in the shop" : "The product is hidden from the shop", data: undefined };
   });
@@ -80,7 +77,6 @@ export async function saveVetProfile(input: unknown): Promise<Result> {
   if (!form.success) return invalid(form.error);
   return run(async () => {
     await api("/vets/me", { method: "PATCH", body: { ...form.data, fee: Number(form.data.fee), slot_minutes: Number(form.data.slot_minutes) }, auth: true });
-    updateTag("vets");
     revalidatePath("/vet", "layout");
     return { message: "Saved. New bookings use these hours.", data: undefined };
   });

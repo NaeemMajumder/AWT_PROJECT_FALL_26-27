@@ -7,10 +7,10 @@ import type { Auction, Pet, Product, Reviews, Species, VetProfile } from "@/type
 // Public data. Kept for a few seconds so a busy page does not hit the API on every visit.
 // Our own actions clear the matching tag, so a person sees their own change at once.
 
-export const getSpecies = cache(() => api<Species[]>("/species", { revalidate: 300, tags: ["species"] }));
-export const getPets = cache(() => api<Pet[]>("/pets", { revalidate: 20, tags: ["pets"] }));
-export const getProducts = cache(() => api<Product[]>("/products", { revalidate: 20, tags: ["products"] }));
-export const getVets = cache(() => api<VetProfile[]>("/vets", { revalidate: 60, tags: ["vets"] }));
+export const getSpecies = cache(() => api<Species[]>("/species"));
+export const getPets = cache(() => api<Pet[]>("/pets"));
+export const getProducts = cache(() => api<Product[]>("/products"));
+export const getVets = cache(() => api<VetProfile[]>("/vets"));
 
 /** Never kept: the highest bid and the end time change by the second */
 export const getAuctions = cache(() => api<Auction[]>("/auctions"));
@@ -23,10 +23,10 @@ export const getVet = cache((id: string) => orNull(api<VetProfile>(`/vets/${enco
 const none: Reviews = { average_rating: 0, total: 0, reviews: [] };
 
 export const getSellerReviews = cache((userId: string) =>
-  api<Reviews>(`/reviews/seller/${userId}`, { revalidate: 60, tags: ["reviews"] }).catch(() => none),
+  api<Reviews>(`/reviews/seller/${userId}`).catch(() => none),
 );
 export const getVetReviews = cache((vetId: string) =>
-  api<Reviews>(`/reviews/vet/${vetId}`, { revalidate: 60, tags: ["reviews"] }).catch(() => none),
+  api<Reviews>(`/reviews/vet/${vetId}`).catch(() => none),
 );
 
 export type Query = Record<string, string | string[] | undefined>;

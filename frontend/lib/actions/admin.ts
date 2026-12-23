@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { speciesSchema } from "@/lib/schemas";
 import { invalid, run } from "@/lib/actions/result";
@@ -12,7 +12,6 @@ const refresh = () => revalidatePath("/admin", "layout");
 export async function reviewPet(id: string, yes: boolean) {
   return run(async () => {
     await api(`/pets/${id}/review`, { method: "PATCH", body: { status: yes ? "available" : "rejected" }, auth: true });
-    updateTag("pets");
     refresh();
     return { message: yes ? "The pet is live now" : "The listing is not approved", data: undefined };
   });
@@ -23,7 +22,6 @@ export async function reviewPerson(kind: "sellers" | "vets", id: string, yes: bo
   if (!yes && why.length < 5) return { ok: false as const, error: "Write the reason, so the person can fix it." };
   return run(async () => {
     await api(`/admin/${kind}/${id}/review`, { method: "PATCH", body: yes ? { status: "approved" } : { status: "rejected", reason: why.slice(0, 300) }, auth: true });
-    updateTag("vets");
     refresh();
     return { message: yes ? "Approved. We told them." : "Not approved. They got your reason.", data: undefined };
   });
@@ -38,7 +36,6 @@ export async function reviewAuction(id: string, yes: boolean, start = "") {
       body: { decision: yes ? "approved" : "rejected", ...(yes && start ? { start_time: `${start}:00+06:00` } : {}) },
       auth: true,
     });
-    updateTag("pets");
     refresh();
     revalidatePath("/auctions");
     return { message: !yes ? "The auction is not approved" : start ? "Approved. It starts at the time you chose." : "Approved. It goes live in a few seconds.", data: undefined };
@@ -48,7 +45,6 @@ export async function reviewAuction(id: string, yes: boolean, start = "") {
 export async function changeOrder(id: string, status: "completed" | "cancelled") {
   return run(async () => {
     await api(`/admin/orders/${id}/status`, { method: "PATCH", body: { status }, auth: true });
-    updateTag("products");
     refresh();
     return { message: status === "completed" ? "The order is completed" : "The order is cancelled and the stock is back", data: undefined };
   });
@@ -69,7 +65,6 @@ export async function saveSpecies(id: string | null, input: unknown) {
   const result = await run(async () => {
     // The name is fixed after the first save, because old listings use it
     await api(id ? `/species/${id}` : "/species", { method: id ? "PATCH" : "POST", body: { ...rest, min_age_weeks: Number(min_age_weeks), ...(id ? {} : { name }) }, auth: true });
-    updateTag("species");
     refresh();
     return { message: id ? "Rules saved" : `${name} is added`, data: undefined };
   });

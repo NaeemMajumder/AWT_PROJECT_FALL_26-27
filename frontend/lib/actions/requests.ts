@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { requestSchema } from "@/lib/schemas";
 import { invalid, run } from "@/lib/actions/result";
@@ -28,7 +28,6 @@ export async function cancelRequest(id: string) {
 export async function acceptRequest(id: string) {
   return run(async () => {
     const answer = await api<{ order_id: string | null }>(`/pet-requests/${id}/accept`, { method: "PATCH", auth: true });
-    updateTag("pets");
     revalidatePath("/account", "layout");
     return {
       message: answer.order_id ? "Accepted. The buyer has 24 hours to pay." : "Accepted. You can now see their phone number.",

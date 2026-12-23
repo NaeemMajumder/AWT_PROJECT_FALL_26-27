@@ -46,7 +46,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   const ids = [...new Set(list.items.flatMap((order) => order.items.map((item) => item.product_id)).filter((id) => !!id) as string[])];
   const [pets, products] = await Promise.all([
     petsOf(list.items),
-    Promise.all(ids.map((id) => api<Product>(`/products/${id}`, { revalidate: 60, tags: ["products"] }).catch(() => null))).then((all) => new Map(all.filter((item) => !!item).map((item) => [item.id, item.name]))),
+    Promise.all(ids.map((id) => api<Product>(`/products/${id}`).catch(() => null))).then((all) => new Map(all.filter((item) => !!item).map((item) => [item.id, item.name]))),
   ]);
 
   return (

@@ -20,9 +20,6 @@ interface Options {
   body?: unknown;
   /** Send the login token with the request */
   auth?: boolean;
-  /** Keep the answer for this many seconds. Public data only. */
-  revalidate?: number;
-  tags?: string[];
 }
 
 export async function getToken() {
@@ -31,7 +28,7 @@ export async function getToken() {
 
 /** Calls the NestJS API and turns every failure into an ApiError */
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const { method = "GET", body, auth = false, revalidate, tags } = options;
+  const { method = "GET", body, auth = false } = options;
   const headers: Record<string, string> = {};
 
   if (auth) {
@@ -50,7 +47,8 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
       headers,
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
-      ...(revalidate !== undefined && !auth ? { next: { revalidate, tags } } : { cache: "no-store" as const }),
+      // Stock, bids and pets change all the time, so an old answer is never shown
+      cache: "no-store",
     });
   } catch {
     throw new ApiError(503, "Pet Bazaar is not responding right now. Check your internet and try again.");

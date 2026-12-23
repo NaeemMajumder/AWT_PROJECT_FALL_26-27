@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { petSchema, petUpdateSchema } from "@/lib/schemas";
@@ -44,7 +44,6 @@ export async function updatePet(id: string, adoption: boolean, input: unknown): 
   return run(async () => {
     const { vaccinated, price, ...rest } = form.data;
     await api(`/pets/${id}`, { method: "PATCH", body: { ...rest, vaccinated: vaccinated === "yes", price: adoption ? 0 : Number(price) }, auth: true });
-    updateTag("pets");
     revalidatePath("/account", "layout");
     return { message: "Changes saved", data: undefined };
   });
@@ -53,7 +52,6 @@ export async function updatePet(id: string, adoption: boolean, input: unknown): 
 export async function withdrawPet(id: string) {
   return run(async () => {
     await api(`/pets/${id}`, { method: "DELETE", auth: true });
-    updateTag("pets");
     revalidatePath("/account", "layout");
     return { message: "The listing is taken down", data: undefined };
   });
