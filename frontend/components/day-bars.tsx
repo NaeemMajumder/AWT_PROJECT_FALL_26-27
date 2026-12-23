@@ -16,9 +16,18 @@ interface Props {
   money?: boolean;
 }
 
+/** Round steps on the side, like 0, 500, 1000 */
+function steps(highest: number) {
+  const rough = Math.max(highest, 1) / 4;
+  const size = 10 ** Math.floor(Math.log10(rough));
+  const step = Math.max(1, [1, 2, 2.5, 5, 10].map((n) => n * size).find((n) => n >= rough) ?? rough);
+  return Array.from({ length: Math.ceil(Math.max(highest, 1) / step) + 1 }, (_, index) => index * step);
+}
+
 /** One bar per day, one colour, because there is only one thing to compare */
 export function DayBars({ data, name, money }: Props) {
   const show = (value: number) => (money ? taka(value) : String(value));
+  const ticks = steps(Math.max(...data.map((day) => day.value)));
   const short = (value: number) => (money && value >= 1000 ? `৳${value / 1000}k` : show(value));
 
   return (
@@ -28,7 +37,7 @@ export function DayBars({ data, name, money }: Props) {
           <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
             <CartesianGrid vertical={false} stroke="#e7ebf2" />
             <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#b9c3d3" }} tick={{ fill: "#65718a", fontSize: 13 }} interval="preserveStartEnd" minTickGap={18} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={48} tick={{ fill: "#65718a", fontSize: 13 }} tickFormatter={short} />
+            <YAxis ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} width={48} tick={{ fill: "#65718a", fontSize: 13 }} tickFormatter={short} />
             <Tooltip
               cursor={{ fill: "#eef2fb" }}
               isAnimationActive={false}
