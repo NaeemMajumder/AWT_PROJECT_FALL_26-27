@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 
 export const API_URL = (process.env.API_URL || "http://localhost:5000").replace(/\/$/, "");
 export const TOKEN_COOKIE = "pb_token";
@@ -50,7 +50,9 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
       // Stock, bids and pets change all the time, so an old answer is never shown
       cache: "no-store",
     });
-  } catch {
+  } catch (error) {
+    // Next.js stops a build-time render this way. That is not a network problem.
+    unstable_rethrow(error);
     throw new ApiError(503, "Pet Bazaar is not responding right now. Check your internet and try again.");
   }
 
