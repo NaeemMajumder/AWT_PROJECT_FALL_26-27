@@ -1,5 +1,6 @@
 import { cleanNumber } from "@/lib/bangla";
-import { count, hasWords, listOf, matches } from "@/lib/facets";
+import { count, listOf, matches } from "@/lib/facets";
+import { search } from "@/lib/words";
 import type { Product } from "@/types/api";
 
 export const SHOP_KEYS = ["q", "category", "for", "min", "max", "rating", "stock", "sort"] as const;
@@ -19,6 +20,8 @@ export const SHOP_SORTS = [
   { value: "high", label: "Price, high to low" },
 ];
 
+export const productWords = (product: Product) => `${product.name} ${product.category} ${product.for_species ?? ""} ${product.description ?? ""}`;
+
 /** Average review of each seller, by seller id */
 export type Ratings = Record<string, number>;
 
@@ -28,7 +31,7 @@ function run(products: Product[], f: ShopFilters, ratings: Ratings, except: stri
   const min = Number(cleanNumber(f.min)) || 0;
   const max = Number(cleanNumber(f.max)) || 0;
 
-  return products.filter((product) => {
+  return search(products, productWords, f.q).filter((product) => {
     if (f.category && product.category.toLowerCase() !== f.category.toLowerCase()) return false;
     // Things for every pet stay in the list whichever pet is chosen
     if (on("for") && product.for_species && !matches(kinds, product.for_species)) return false;
@@ -36,7 +39,7 @@ function run(products: Product[], f: ShopFilters, ratings: Ratings, except: stri
     if (on("price") && max && Number(product.price) > max) return false;
     if (on("rating") && f.rating && (ratings[product.seller_id] ?? 0) < Number(f.rating)) return false;
     if (on("stock") && f.stock && product.stock === 0) return false;
-    return !f.q || hasWords(`${product.name} ${product.category} ${product.for_species ?? ""} ${product.description ?? ""}`, f.q);
+    return true;
   });
 }
 

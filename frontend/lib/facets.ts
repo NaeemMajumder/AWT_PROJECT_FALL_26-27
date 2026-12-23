@@ -31,13 +31,3 @@ export function count<T>(items: T[], read: (item: T) => string | null | undefine
   for (const value of chosen) if (!found.has(value)) found.set(value, { label: label(value.charAt(0).toUpperCase() + value.slice(1)), count: 0 });
   return [...found].map(([value, entry]) => ({ value, ...entry })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
-
-/** Every word must be somewhere in the text. "dogs" also finds "dog". */
-export function hasWords(text: string, search: string) {
-  const all = text.toLowerCase();
-  return search
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => all.includes(word) || (word.length > 3 && word.endsWith("s") && all.includes(word.slice(0, -1))));
-}

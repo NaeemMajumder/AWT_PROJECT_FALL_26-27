@@ -1,6 +1,7 @@
 import { cleanNumber } from "@/lib/bangla";
-import { count, hasWords, listOf, matches } from "@/lib/facets";
+import { count, listOf, matches } from "@/lib/facets";
 import { ageInWeeks } from "@/lib/format";
+import { search } from "@/lib/words";
 import type { Pet } from "@/types/api";
 
 export const PET_KEYS = ["q", "for", "species", "breed", "district", "min", "max", "age", "gender", "vaccinated", "rescued", "sort"] as const;
@@ -28,6 +29,8 @@ export const PET_SORTS = [
   { value: "youngest", label: "Youngest first" },
 ];
 
+export const petWords = (pet: Pet) => `${pet.title} ${pet.breed} ${pet.species?.name} ${pet.district} ${pet.area} ${pet.listing_type === "adoption" ? "adopt" : "buy sale"}`;
+
 function ageGroup(pet: Pet) {
   const weeks = ageInWeeks(pet.birth_date);
   return weeks < 26 ? "young" : weeks < 104 ? "junior" : "adult";
@@ -44,7 +47,7 @@ function run(pets: Pet[], f: PetFilters, except: string[] = []) {
   const min = Number(cleanNumber(f.min)) || 0;
   const max = Number(cleanNumber(f.max)) || 0;
 
-  return pets.filter((pet) => {
+  return search(pets, petWords, f.q).filter((pet) => {
     if (f.for === "buy" && pet.listing_type !== "sale") return false;
     if (f.for === "adopt" && pet.listing_type !== "adoption") return false;
     if (f.for === "rescue" && !pet.is_rescue) return false;
@@ -57,7 +60,7 @@ function run(pets: Pet[], f: PetFilters, except: string[] = []) {
     if (on("gender") && !matches(genders, pet.gender)) return false;
     if (on("vaccinated") && f.vaccinated && !pet.vaccinated) return false;
     if (on("rescued") && f.rescued && !pet.is_rescue) return false;
-    return !f.q || hasWords(`${pet.title} ${pet.breed} ${pet.species?.name} ${pet.district} ${pet.area}`, f.q);
+    return true;
   });
 }
 

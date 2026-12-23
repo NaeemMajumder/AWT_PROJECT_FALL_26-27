@@ -1,4 +1,5 @@
-import { count, hasWords, listOf, matches } from "@/lib/facets";
+import { count, listOf, matches } from "@/lib/facets";
+import { search } from "@/lib/words";
 import type { VetProfile } from "@/types/api";
 
 export const VET_KEYS = ["q", "district", "mode", "fee", "rating", "sort"] as const;
@@ -16,17 +17,19 @@ export const VET_SORTS = [
   { value: "place", label: "District, A to Z" },
 ];
 
+export const vetWords = (vet: VetProfile) => `${vet.user?.name} ${vet.specialisation} ${vet.district} ${vet.upazila} vet`;
+
 export type VetRatings = Record<string, number>;
 
 function run(vets: VetProfile[], f: VetFilters, ratings: VetRatings, except: string[] = []) {
   const on = (key: string) => !except.includes(key);
   const districts = listOf(f.district);
-  return vets.filter((vet) => {
+  return search(vets, vetWords, f.q).filter((vet) => {
     if (on("district") && !matches(districts, vet.district)) return false;
     if (on("mode") && f.mode && !vet.modes.includes(f.mode as "online" | "chamber")) return false;
     if (on("fee") && f.fee && Number(vet.fee) > Number(f.fee)) return false;
     if (on("rating") && f.rating && (ratings[vet.id] ?? 0) < Number(f.rating)) return false;
-    return !f.q || hasWords(`${vet.user?.name} ${vet.specialisation} ${vet.district} ${vet.upazila}`, f.q);
+    return true;
   });
 }
 
