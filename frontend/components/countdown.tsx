@@ -60,7 +60,7 @@ export function Countdown({ to, over = "Time is over", size = "sm", onOver, clas
               </span>
             ))}
           </div>
-          <div className="mt-1 text-sm">{word}</div>
+          <div className="mt-1 text-sm font-normal text-[#c9d5f0]">{word}</div>
         </div>
       ))}
     </div>
