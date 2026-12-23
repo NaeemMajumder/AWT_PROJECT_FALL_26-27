@@ -15,6 +15,8 @@ const POPULAR = ["Puppy", "Persian cat", "Cat food", "Adopt a kitten"];
  * One box for everything. Suggestions come from the database while the person types.
  * Up and down move through the list, Enter opens the marked one, Escape closes it.
  */
+const resultsFor = (words: string) => `/search?q=${encodeURIComponent(words)}`;
+
 export function Search() {
   const router = useRouter();
   const path = usePathname();
@@ -77,17 +79,19 @@ export function Search() {
     start(() => router.push(href));
   }
 
-  const search = (words: string) => go(`/search?q=${encodeURIComponent(words)}`, words);
+  const search = (words: string) => go(resultsFor(words), words);
 
-  const rows: { key: string; choose: () => void; fill?: string; node: React.ReactNode }[] = typing
+  const rows: { key: string; href: string; words: string; fill?: string; node: React.ReactNode }[] = typing
     ? found.list.map((item) => ({
         key: item.href,
-        choose: () => go(item.href, q),
+        href: item.href,
+        words: q,
         node: <Row item={item} search={found.q} />,
       }))
     : [...recent, ...POPULAR.filter((word) => !recent.includes(word))].slice(0, 6).map((word) => ({
         key: word,
-        choose: () => search(word),
+        href: resultsFor(word),
+        words: word,
         fill: word,
         node: (
           <>
@@ -117,7 +121,7 @@ export function Search() {
       className="relative w-full"
       onSubmit={(event) => {
         event.preventDefault();
-        if (visible && mark >= 0) rows[mark].choose();
+        if (visible && mark >= 0) go(rows[mark].href, rows[mark].words);
         else if (q) search(q);
         else input.current?.focus();
       }}
@@ -183,7 +187,7 @@ export function Search() {
                 role="option"
                 aria-selected={mark === index}
                 onPointerMove={(event) => event.pointerType === "mouse" && setMark(index)}
-                onClick={row.choose}
+                onClick={() => go(row.href, row.words)}
                 className={clsx("flex min-h-12 cursor-pointer items-center gap-3 px-4 py-1.5", mark === index && "bg-navy-soft")}
               >
                 {row.node}
