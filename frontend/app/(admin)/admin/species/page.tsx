@@ -16,7 +16,7 @@ export default async function SpeciesPage() {
       <Heading title="Animals and rules" note="The site refuses a pet that breaks these rules, before it even reaches you." action={<SpeciesButton groups={groups} />} />
       <ul className="divide-y divide-line border-y border-line">
         {all.map((species) => (
-          <li key={species.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+          <li key={species.id} className="grid grid-cols-[1fr_auto] items-center gap-x-5 py-4">
             <div>
               <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-bold">
                 {species.name}
