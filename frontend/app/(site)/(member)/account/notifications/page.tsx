@@ -25,9 +25,15 @@ const looks: Record<NotificationType, { icon: LucideIcon; tone: string; href: (i
   application_reviewed: { icon: FileCheck, tone: "text-teal", href: (item) => (item.message.includes("vet") ? "/apply/vet" : "/apply/seller"), go: "See the answer" },
 };
 
-/** The API writes amounts as BDT 105000 and asks vets to log in again, which this site does not need */
+/**
+ * The API writes amounts as BDT 105000 and asks vets to log in again, which this site does not need.
+ * The minimum bid in an old message is often not true any more, the auction page shows the real one.
+ */
 function readable(message: string) {
-  return message.replace(/BDT (\d+(?:\.\d+)?)/g, (_, amount) => taka(amount)).replace(" Please login again.", "");
+  return message
+    .replace(/ The new minimum bid is .*$/, "")
+    .replace(" Please login again.", "")
+    .replace(/BDT (\d+(?:\.\d+)?)/g, (_, amount) => taka(amount));
 }
 
 export default async function NotificationsPage({ searchParams }: PageProps<"/account/notifications">) {
