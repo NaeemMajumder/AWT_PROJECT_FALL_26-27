@@ -23,7 +23,8 @@ export function useFilter() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    start(() => router.replace(`${path}?${next}`, { scroll: false }));
+    // A new entry in the history, so Back undoes the last filter
+    start(() => router.push(`${path}?${next}`, { scroll: false }));
   }
 
   return { get: (key: string) => params.get(key) ?? "", set, busy };
