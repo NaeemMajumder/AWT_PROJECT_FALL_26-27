@@ -18,4 +18,5 @@ export function Section({ title, note, href, link, children }: { title: string; 
   );
 }
 
-export const grid = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-4";
+// Eight cards leave a hole in a row of three, so tablets show six
+export const grid = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:max-lg:*:nth-[n+7]:hidden md:gap-x-5 lg:grid-cols-4";
