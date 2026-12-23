@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  devIndicators: false,
   images: {
     // Uploaded photos come through /uploads, see app/uploads/[...path]/route.ts
     localPatterns: [{ pathname: "/uploads/**" }, { pathname: "/photos/**" }, { pathname: "/brand/**" }],
