@@ -85,7 +85,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
                 {user.id === me.id ? (
                   <span className="text-[15px] text-muted">You</span>
                 ) : user.is_active ? (
-                  <ConfirmButton look="danger" action={switchUser.bind(null, user.id, false)} title={`Block ${user.name}?`} question="They can not log in any more. Their old orders and listings stay. You can undo this later." confirmLabel="Block the account" cancelLabel="Go back">
+                  <ConfirmButton action={switchUser.bind(null, user.id, false)} title={`Block ${user.name}?`} question="They can not log in any more. Their old orders and listings stay. You can undo this later." confirmLabel="Block the account" cancelLabel="Go back">
                     Block
                   </ConfirmButton>
                 ) : (
