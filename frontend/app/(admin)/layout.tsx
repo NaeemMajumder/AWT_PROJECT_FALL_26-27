@@ -20,9 +20,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="shell flex h-16 items-center gap-4">
+        <div className="shell flex h-16 items-center gap-1 sm:gap-4">
           <Logo className="h-9 shrink-0" />
-          <span className="rounded-[6px] bg-navy px-2 py-0.5 text-sm font-semibold text-white">Admin</span>
+          <span className="ml-1 rounded-[6px] bg-navy px-2 py-0.5 text-sm font-semibold text-white">Admin</span>
           <span className="ml-auto truncate text-[15px] max-md:hidden">{user.name}</span>
           <Link href="/" className={buttonClass("plain", "sm", "max-md:ml-auto")}>
             <Store className="size-5" aria-hidden />
