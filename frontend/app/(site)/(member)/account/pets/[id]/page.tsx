@@ -82,7 +82,7 @@ export default async function MyPetPage({ params }: PageProps<"/account/pets/[id
           </div>
         ) : (
           <>
-            {open.length > 1 && <p className="mt-2">Read them all first. When you say yes to one, the others are told no.</p>}
+            {open.length > 1 && <p className="mt-2">Read them all first. When you say yes to one, the others are closed.</p>}
             <ul className="mt-4 divide-y divide-line border-y border-line">
               {[...open, ...answered].map((request) => (
                 <li key={request.id} className="flex gap-4 py-5">
@@ -111,8 +111,8 @@ export default async function MyPetPage({ params }: PageProps<"/account/pets/[id
                           title={`Say yes to ${request.requester.name}?`}
                           question={
                             adoption
-                              ? "The pet is marked as adopted, everyone else who asked is told no, and you two can see each other's phone number."
-                              : `The pet is kept for ${request.requester.name} for 24 hours while they pay ${taka(pet.price)}. Everyone else who asked is told no.`
+                              ? "The pet is marked as adopted, the other requests are closed, and you two can see each other's phone number."
+                              : `The pet is kept for ${request.requester.name} for 24 hours while they pay ${taka(pet.price)}. The other requests are closed.`
                           }
                           confirmLabel="Yes, accept"
                         >
