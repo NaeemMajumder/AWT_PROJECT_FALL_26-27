@@ -31,8 +31,12 @@ export function RequestPanel({ petId, adoption, loggedIn, bar }: Props) {
   const type = adoption ? ("adoption" as const) : ("purchase" as const);
   const { form, submit, busy, error, problem } = useServerForm(requestSchema, { pet_id: petId, type, message: "" }, sendRequest, () => {
     setSent(true);
-    router.refresh();
   });
+  function close() {
+    setOpen(false);
+    if (sent) router.refresh();
+  }
+
   const label = adoption ? "Ask to adopt" : "Ask to buy";
 
   if (!loggedIn) {
@@ -50,13 +54,13 @@ export function RequestPanel({ petId, adoption, loggedIn, bar }: Props) {
       </Button>
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title={sent ? "Request sent" : label}
         sheet
         footer={
           sent ? (
             <>
-              <Button look="outline" onClick={() => setOpen(false)}>
+              <Button look="outline" onClick={close}>
                 Close
               </Button>
               <Link href="/account/requests" className={buttonClass()}>

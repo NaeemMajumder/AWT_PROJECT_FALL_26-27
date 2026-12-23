@@ -11,8 +11,7 @@ export async function sendRequest(input: unknown) {
   if (!form.success) return invalid(form.error);
   return run(async () => {
     const request = await api<PetRequest>("/pet-requests", { method: "POST", body: form.data, auth: true });
-    revalidatePath("/account", "layout");
-    revalidatePath(`/pets/${form.data.pet_id}`);
+    // No refresh here: the page would swap the button for "waiting" and close the thank-you message with it
     return { message: "Your request was sent", data: request.id };
   });
 }
