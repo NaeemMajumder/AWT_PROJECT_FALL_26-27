@@ -28,3 +28,10 @@ export function dhakaNow() {
   );
   return { date: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
 }
+
+/** The next time the clock in Dhaka shows this hour, written for a datetime field */
+export function dhakaInput(hour: number) {
+  const now = dhakaNow();
+  const day = now.minutes < hour * 60 - 5 ? now.date : new Date(new Date(now.date + "T00:00:00Z").getTime() + 86400000).toISOString().slice(0, 10);
+  return `${day}T${String(hour).padStart(2, "0")}:00`;
+}
