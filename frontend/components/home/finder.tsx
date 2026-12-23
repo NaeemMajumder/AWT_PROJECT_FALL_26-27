@@ -104,7 +104,7 @@ export function Finder({ species, facets, slides }: Props) {
           fill
           priority
           sizes="(min-width: 1024px) 660px, 100vw"
-          className="swap-in object-cover"
+          className="swap-in object-cover object-[50%_25%]"
         />
         {slide && (
           <Link

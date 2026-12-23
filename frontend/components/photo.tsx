@@ -49,7 +49,7 @@ export function Photo({ path, alt, kind, sizes, className, priority, zoom }: Pro
       fill
       sizes={sizes}
       priority={priority}
-      className={clsx("object-cover", zoom && "transition-transform duration-500 ease-out group-hover:scale-[1.04]", className)}
+      className={clsx("object-cover object-[50%_35%]", zoom && "transition-transform duration-500 ease-out group-hover:scale-[1.04]", className)}
     />
   );
 }
