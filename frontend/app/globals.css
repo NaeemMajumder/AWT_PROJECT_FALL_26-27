@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-anek), var(--font-taka), ui-sans-serif, system-ui, sans-serif;
+
+  /* Taken from the logo */
+  --color-navy: #0a2463;
+  --color-navy-deep: #071a49;
+  --color-navy-soft: #eef2fb;
+  --color-teal: #047a8b;
+  --color-teal-bright: #05a3b8;
+  --color-teal-soft: #e5f5f7;
+
+  /* Only for the button that buys, bids or pays, and for auction clocks */
+  --color-sun: #ffc23d;
+  --color-sun-soft: #fff5dc;
+
+  --color-ink: #152036;
+  --color-body: #3c4860;
+  --color-muted: #5f6b84;
+  --color-line: #dde3ec;
+  --color-wash: #f4f6fa;
+
+  --color-good: #17724a;
+  --color-good-soft: #e4f4ec;
+  --color-wait: #865400;
+  --color-wait-soft: #fff1d1;
+  --color-bad: #b92a2a;
+  --color-bad-soft: #fdebea;
+
+  --radius-control: 8px;
+  --radius-photo: 12px;
+  --radius-panel: 14px;
+
+  --breakpoint-xs: 420px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 9rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: #fff;
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+
+  /* Browsers let a fieldset grow past its box */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* Long words and scrolling rows stay inside their column */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-teal-bright);
+    outline-offset: 2px;
+  }
+
+  /* iOS zooms into any field smaller than 16px */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: rgb(7 26 73 / 0.5);
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 1288px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text-link {
+    color: var(--color-teal);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #b9c3d3;
+    border-radius: var(--radius-control);
+    background-color: #fff;
+    padding: 0.6rem 0.8rem;
+    color: var(--color-ink);
+    transition: border-color 120ms;
+  }
+
+  .field:hover {
+    border-color: #8793aa;
+  }
+
+  .field:focus {
+    outline: 3px solid rgb(5 163 184 / 0.25);
+    outline-offset: 0;
+    border-color: var(--color-teal);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-bad);
+  }
+
+  .field::placeholder {
+    color: #8b96ab;
+  }
+
+  select.field,
+  .select-arrow {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%233c4860' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.25rem;
+  }
+
+  /* A select that reads like a word in the sentence */
+  .pick {
+    field-sizing: content;
+    max-width: 100%;
+    appearance: none;
+    border: 0;
+    border-bottom: 0.08em solid var(--color-teal-bright);
+    border-radius: 4px 4px 0 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23047a8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      right 0.05em center / 0.55em no-repeat;
+    padding: 0 0.72em 0 0;
+    color: var(--color-teal);
+    font: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    line-height: 1.2;
+  }
+
+  .pick:hover {
+    background-color: var(--color-teal-soft);
+  }
+
+  .pick option {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #eceff5 25%, #f6f8fb 45%, #eceff5 65%);
+    background-size: 300% 100%;
+    animation: skeleton 1.4s linear infinite;
+    border-radius: 6px;
+  }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The dialog and the filter sheet open from where the thumb is */
+dialog[open] {
+  animation: dialog-in 180ms ease-out;
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 180ms ease-out;
+}
+
+dialog.sheet[open] {
+  animation: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The cart number jumps once when it changes */
+.bump {
+  animation: bump 320ms ease-out;
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+/* One digit of the auction clock rolls when it changes */
+.roll {
+  display: inline-block;
+  animation: roll 260ms ease-out;
+}
+
+@keyframes roll {
+  from {
+    transform: translateY(-45%);
+    opacity: 0;
+  }
+}
+
+.swap-in {
+  animation: swap-in 450ms ease-out;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+/* A photo grows from the list into the detail page */
+::view-transition-group(.photo) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
