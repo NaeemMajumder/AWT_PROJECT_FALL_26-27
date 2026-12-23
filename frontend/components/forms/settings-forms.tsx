@@ -30,7 +30,7 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
         <Input id="email" value={email} disabled className="!bg-wash !text-muted" />
       </Field>
       <Button type="submit" busy={busy} busyText="Saving" disabled={!form.formState.isDirty}>
-        {form.formState.isDirty ? "Save changes" : "Nothing changed yet"}
+        Save changes
       </Button>
     </form>
   );

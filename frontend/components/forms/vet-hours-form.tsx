@@ -71,7 +71,7 @@ export function VetHoursForm({ vet }: { vet: VetProfile }) {
         <Input id="chamber_address" maxLength={160} error={error("chamber_address")} {...form.register("chamber_address")} />
       </Field>
       <Button type="submit" size="lg" busy={busy} busyText="Saving" disabled={!form.formState.isDirty}>
-        {form.formState.isDirty ? "Save changes" : "Nothing changed yet"}
+        Save changes
       </Button>
     </form>
   );
