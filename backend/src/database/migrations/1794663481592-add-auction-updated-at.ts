@@ -7,7 +7,7 @@ export class AddAuctionUpdatedAt1794663481592 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
       ALTER TABLE "auctions"
-      ADD COLUMN "updated_at" TIMESTAMP NOT NULL DEFAULT now()
+      ADD COLUMN IF NOT EXISTS "updated_at" TIMESTAMP NOT NULL DEFAULT now()
     `);
   }
 

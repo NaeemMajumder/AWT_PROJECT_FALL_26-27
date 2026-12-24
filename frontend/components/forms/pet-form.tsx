@@ -7,19 +7,20 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Choice } from "@/components/ui/choice";
 import { Field, Input, MoneyInput, Select } from "@/components/ui/field";
-import { FileDrop } from "@/components/ui/file-drop";
 import { Notice } from "@/components/ui/notice";
+import { PhotoPicker } from "@/components/ui/photo-picker";
 import { createPet } from "@/lib/actions/pets";
 import { DISTRICTS } from "@/lib/constants";
 import { many } from "@/lib/format";
 import { petSchema } from "@/lib/schemas";
 import type { Species } from "@/types/api";
-import { usePhoto } from "./use-photo";
+import { usePhotos } from "./use-photos";
 import { useServerForm } from "./use-server-form";
+import { VideoField } from "./video-field";
 
 export function PetForm({ species, canSell, today }: { species: Species[]; canSell: boolean; today: string }) {
   const router = useRouter();
-  const photo = usePhoto();
+  const photos = usePhotos();
   const { form, submit, busy, error, problem } = useServerForm(
     petSchema,
     {
@@ -34,10 +35,11 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       district: "",
       area: "",
       price: "",
+      video_url: "",
     },
     async (values) => {
-      const result = await createPet(values, photo.file);
-      if (!result.ok) photo.setError(result.fields?.photo);
+      const result = await createPet(values, photos.files);
+      if (!result.ok) photos.setError(result.fields?.photo);
       return result;
     },
     (_, message) => {
@@ -45,7 +47,7 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       router.push("/account/pets?new=1");
     },
   );
-  const [type, kindId] = useWatch({ control: form.control, name: ["listing_type", "species_id"] });
+  const [type, kindId, link] = useWatch({ control: form.control, name: ["listing_type", "species_id", "video_url"] });
   const kind = species.find((item) => item.id === kindId);
 
   return (
@@ -69,9 +71,12 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       </fieldset>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold">Photo</h2>
-        <FileDrop id="photo" {...photo.drop} />
-        <p className="mt-2 text-sm text-muted">A clear photo in daylight gets the most requests. Show the whole pet.</p>
+        <h2 className="text-lg font-bold">Photos and video</h2>
+        <p className="mb-3 mt-1">Show the whole pet, the face and one from the side, in daylight.</p>
+        <PhotoPicker id="photos" {...photos.picker} />
+        <div className="mt-5">
+          <VideoField link={link} error={error("video_url")} {...form.register("video_url")} />
+        </div>
       </section>
 
       <section className="space-y-5">
@@ -145,7 +150,7 @@ export function PetForm({ species, canSell, today }: { species: Species[]; canSe
       </section>
 
       <div className="border-t border-line pt-6">
-        <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy || photo.loading} busyText={photo.loading ? "Getting the photo ready" : "Sending"}>
+        <Button type="submit" size="lg" className="w-full sm:w-auto" busy={busy || photos.loading} busyText={photos.loading ? "Getting the photos ready" : "Sending"}>
           Send for checking
         </Button>
         <p className="mt-3 text-[15px] text-muted">Our team looks at every pet before it goes live. You see the answer in your listings.</p>

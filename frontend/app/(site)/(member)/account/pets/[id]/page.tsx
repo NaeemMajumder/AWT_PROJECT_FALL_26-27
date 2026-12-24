@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Inbox } from "lucide-react";
+import { GalleryForm } from "@/components/forms/gallery-form";
 import { PetEditForm } from "@/components/forms/pet-edit-form";
 import { Photo } from "@/components/photo";
 import { Avatar } from "@/components/ui/avatar";
@@ -14,7 +15,7 @@ import { acceptRequest, rejectRequest } from "@/lib/actions/requests";
 import { withdrawPet } from "@/lib/actions/pets";
 import { apiAsUser } from "@/lib/api";
 import { getPet } from "@/lib/catalog";
-import { age, taka, timeAgo } from "@/lib/format";
+import { age, photosOf, taka, timeAgo } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import type { ReceivedRequest } from "@/types/api";
 
@@ -133,7 +134,9 @@ export default async function MyPetPage({ params }: PageProps<"/account/pets/[id
 
       {editable && (
         <section className="mt-12 max-w-2xl">
-          <h2 className="section-title mb-5">Change the listing</h2>
+          <h2 className="section-title mb-5">Photos and video</h2>
+          <GalleryForm key={[...photosOf(pet), pet.video_url].join()} kind="pets" id={pet.id} photos={photosOf(pet)} video={pet.video_url} />
+          <h2 className="section-title mb-5 mt-12">Change the listing</h2>
           <PetEditForm pet={pet} />
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <p className="max-w-sm">

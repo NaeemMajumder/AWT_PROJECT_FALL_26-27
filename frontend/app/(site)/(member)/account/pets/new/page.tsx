@@ -11,7 +11,7 @@ export default async function NewPetPage() {
   const [species, seller] = await Promise.all([getSpecies(), getSellerProfile()]);
   return (
     <>
-      <Heading title="List a pet" note="It takes about three minutes. Have a photo ready." />
+      <Heading title="List a pet" note="It takes about three minutes. Have a few photos ready." />
       <PetForm species={species} canSell={seller?.status === "approved"} today={todayInDhaka()} />
     </>
   );

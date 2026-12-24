@@ -2,6 +2,12 @@ import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/commo
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Product } from "./entities/product.entity";
+import { StorageService } from "@/providers/storage/local/storage.service";
+import { ALLOWED_IMAGE_TYPES } from "@/common/constants/upload.constants";
+import { NEW_PHOTO, readPhotoOrder } from "@/common/helpers/gallery.helper";
+import { UpdateGalleryDto } from "@/common/validations/gallery.dto";
+import { AuthUser } from "@/common/interfaces/auth-user.interface";
+import { Role } from "@/common/enums/role.enum";
 import { CreateProductDto, ProductQueryDto, UpdateProductDto } from "./dto/product.dto";
 
 @Injectable()
@@ -9,6 +15,7 @@ export class ProductService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    private readonly storageService: StorageService,
   ) {}
 
   async getProducts(query: ProductQueryDto) {
@@ -53,7 +60,7 @@ export class ProductService {
     }
   }
 
-  async createProduct(sellerId: string, dto: CreateProductDto, imagePath?: string) {
+  async createProduct(sellerId: string, dto: CreateProductDto, photos: string[] = []) {
     try {
       const product = this.productRepository.create({
         seller_id: sellerId,
@@ -63,8 +70,35 @@ export class ProductService {
         description: dto.description,
         price: dto.price,
         stock: dto.stock,
-        image_path: imagePath,
+        image_path: photos[0],
+        gallery: photos.slice(1),
+        video_url: dto.video_url || null,
       });
+      return await this.productRepository.save(product);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async updateGallery(id: string, user: AuthUser, dto: UpdateGalleryDto, files: Express.Multer.File[]) {
+    try {
+      const product = await this.getProduct(id);
+      const isAdmin = user.roles.includes(Role.ADMIN);
+      if (!isAdmin && product.seller_id !== user.id) {
+        throw new ForbiddenException("You can change the photos of your own products only");
+      }
+
+      if (dto.order !== undefined) {
+        const saved = [product.image_path, ...product.gallery].filter((path): path is string => !!path);
+        const order = readPhotoOrder(dto.order, saved, files.length);
+        const added = files.map((file) => this.storageService.save(file, "products", ALLOWED_IMAGE_TYPES));
+        const [main, ...rest] = order.map((item) => (item === NEW_PHOTO ? (added.shift() as string) : item));
+        product.image_path = main ?? null;
+        product.gallery = rest;
+        saved.filter((path) => !order.includes(path)).forEach((path) => this.storageService.remove(path));
+      }
+      if (dto.video_url !== undefined) product.video_url = dto.video_url || null;
+
       return await this.productRepository.save(product);
     } catch (error) {
       throw error;

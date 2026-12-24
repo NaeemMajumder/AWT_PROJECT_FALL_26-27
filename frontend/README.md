@@ -23,7 +23,7 @@ cd ../backend && pnpm seeder:refresh:dev && pnpm start:dev
 cd ../frontend && pnpm demo:data
 ```
 
-It adds 43 pets, 28 products, auctions with bids, vets, orders and reviews through the normal API. Every account uses the password `123456`.
+It adds 44 pets, 28 products, auctions with bids, vets, orders and reviews through the normal API. Every account uses the password `123456`. Some extra photos come from Unsplash while it runs. Without internet it still works, those listings only have fewer photos.
 
 | Who | Email |
 |-----|-------|
@@ -61,6 +61,8 @@ It adds 43 pets, 28 products, auctions with bids, vets, orders and reviews throu
 - `proxy.ts` sends people without a login to the login page. Each page and the API check the role again.
 - Forms use React Hook Form with Zod. The same rules run in the browser and in the server action.
 - Filters, sorting and page numbers live in the address, so Back works and links can be shared.
+- A pet or product can have six photos and one YouTube video. The first photo is the main one, the video is always last. The owner changes them on the edit page, and the admin can set the video under Listings.
+- The YouTube player loads only after somebody presses play.
 - Uploaded photos come through `/uploads/...`, which passes them on from the API.
 
 ## Host it

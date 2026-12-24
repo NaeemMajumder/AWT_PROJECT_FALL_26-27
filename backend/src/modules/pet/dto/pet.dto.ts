@@ -2,6 +2,7 @@ import { Transform, Type } from "class-transformer";
 import { IsBoolean, IsDateString, IsEnum, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from "class-validator";
 import { ListingType, PetGender, PetStatus } from "@/common/enums/pet.enum";
 import { IsBdDistrict } from "@/common/validations/district.validator";
+import { IsYoutubeVideo } from "@/common/validations/youtube.validator";
 
 export class CreatePetDto {
   @IsUUID()
@@ -44,6 +45,9 @@ export class CreatePetDto {
   @IsNumber()
   @Min(0)
   price!: number;
+
+  @IsYoutubeVideo()
+  video_url?: string;
 }
 
 export class UpdatePetDto {

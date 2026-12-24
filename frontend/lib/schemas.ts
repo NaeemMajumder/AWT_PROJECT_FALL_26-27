@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cleanNumber, cleanPhone } from "@/lib/bangla";
 import { DISTRICTS, MAX_AUCTION_HOURS, MIN_START_PRICE } from "@/lib/constants";
+import { youtubeId, youtubeLink } from "@/lib/youtube";
 
 // The same rules run in the browser (React Hook Form) and again in the server action
 
@@ -32,6 +33,18 @@ const text = (message: string, max: number, min = 1) =>
   z.string().trim().min(min, message).max(max, `Keep it under ${max} characters`);
 
 const district = z.enum(DISTRICTS as [string, ...string[]], { message: "Choose a district" });
+
+/** Any YouTube link or the embed code. Saved as one normal link, or empty for no video. */
+const video = z
+  .string()
+  .trim()
+  .refine((value) => !value || !!youtubeId(value), "This is not a YouTube link. Copy it from the Share button under the video.")
+  .transform((value) => {
+    const id = youtubeId(value);
+    return id ? youtubeLink(id) : "";
+  });
+
+export const gallerySchema = z.object({ video_url: video });
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Write your full email address")),
@@ -85,6 +98,7 @@ export const petSchema = z
     district,
     area: text("Write the area, like Mirpur 10", 80),
     price: z.string().transform(cleanNumber),
+    video_url: video,
   })
   .superRefine((form, ctx) => {
     if (form.listing_type !== "sale") return;
@@ -109,9 +123,10 @@ export const productSchema = z.object({
   description: z.string().trim().max(1000, "Keep it under 1000 characters"),
   price: money("Write the price in taka", 1),
   stock: whole("Write how many you have", 0, 100000),
+  video_url: video,
 });
 
-export const productUpdateSchema = productSchema.omit({ category: true, for_species: true });
+export const productUpdateSchema = productSchema.omit({ category: true, for_species: true, video_url: true });
 
 export const bidSchema = z.object({ amount: whole("Write your bid in taka", 1, 100000000) });
 

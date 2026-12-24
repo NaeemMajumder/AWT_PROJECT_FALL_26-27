@@ -2,6 +2,8 @@
 
 Real photos, only used to fill the site with demo listings. All of them are free to use.
 
+A number in the name (`pug-2.jpg`) means one more photo of the same animal, from the same place as the first one. Some of them are close-ups cut from the big original.
+
 | Photos | From | Licence |
 |--------|------|---------|
 | lab-cross, spaniel, pug, golden, aussie, ginger, tabby, basket-kitten, brahma-hen, and `public/photos/*` | github.com/cslr/cc0pictures (Unsplash photos from 2016) | CC0 |
@@ -60,3 +62,18 @@ Real photos, only used to fill the site with demo listings. All of them are free
 | trimming-scissors | https://images.unsplash.com/photo-1719464454959-9cf304ef4774 |
 | tuxedo | https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba |
 | vitamin-drops | https://images.unsplash.com/photo-1690368892771-566e77c3b352 |
+
+## Loaded while the script runs
+
+`pnpm demo:data` gets these from Unsplash (Unsplash licence) and does not keep them in this folder. The addresses are at the top of `demo-data.mjs`.
+
+| Listing | Photographs |
+|---------|-------------|
+| Beagle puppy | four photos of one puppy, by Max Bvp |
+| Golden Retriever puppy, 3 months | three photos of one puppy |
+| Red Corgi | three photos of one dog |
+| Lab puppy, Maine Coon, Maltipoo, grey rabbit, harness, red collar, felt cave, cat tree, aquarium, knitted bed | close-ups of the photo in the list above |
+
+## Videos
+
+Shown with the normal YouTube player: Doglopedia by The Pet Collective, How to Measure Your Dog for a Harness by PetSafe, How to Set Up a Simple Planted Aquarium by Prime Time Aquatics.

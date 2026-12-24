@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GalleryForm } from "@/components/forms/gallery-form";
 import { EditProductForm } from "@/components/forms/product-form";
 import { Photo } from "@/components/photo";
 import { getProduct } from "@/lib/catalog";
 import { categoryLabel } from "@/lib/constants";
+import { photosOf } from "@/lib/format";
 import { requireSeller } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Edit product" };
@@ -25,10 +27,14 @@ export default async function EditProductPage({ params }: PageProps<"/seller/pro
         </span>
         <div>
           <h1 className="page-title">{product.name}</h1>
-          <p className="mt-1 text-muted">{categoryLabel(product.category)}. The photo and category can not be changed later.</p>
+          <p className="mt-1 text-muted">{categoryLabel(product.category)}. The category can not be changed later.</p>
         </div>
       </header>
       <EditProductForm product={product} />
+      <section className="mt-12 max-w-2xl border-t border-line pt-8">
+        <h2 className="section-title mb-5">Photos and video</h2>
+        <GalleryForm key={[...photosOf(product), product.video_url].join()} kind="products" id={product.id} photos={photosOf(product)} video={product.video_url} />
+      </section>
     </>
   );
 }

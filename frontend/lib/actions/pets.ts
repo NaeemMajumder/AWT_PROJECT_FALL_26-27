@@ -2,17 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
-import { MAX_UPLOAD_BYTES } from "@/lib/constants";
+import { badPhotos, photoName } from "@/lib/photos";
 import { petSchema, petUpdateSchema } from "@/lib/schemas";
 import { invalid, run, type Result } from "@/lib/actions/result";
 import type { Pet } from "@/types/api";
 
-export async function createPet(input: unknown, photo: File | null): Promise<Result<string>> {
+export async function createPet(input: unknown, photos: File[]): Promise<Result<string>> {
   const form = petSchema.safeParse(input);
   if (!form.success) return invalid(form.error);
-  if (photo && (!["image/jpeg", "image/png"].includes(photo.type) || photo.size > MAX_UPLOAD_BYTES)) {
-    return { ok: false, error: "Choose a JPG or PNG photo under 2 MB.", fields: { photo: "Choose a JPG or PNG photo under 2 MB" } };
-  }
+  const problem = badPhotos(photos);
+  if (problem) return problem;
 
   const { vaccinated, price, is_rescue, ...rest } = form.data;
   const body = new FormData();
@@ -20,7 +19,7 @@ export async function createPet(input: unknown, photo: File | null): Promise<Res
   body.append("vaccinated", String(vaccinated === "yes"));
   body.append("price", rest.listing_type === "adoption" ? "0" : price);
   if (is_rescue && rest.listing_type === "adoption") body.append("is_rescue", "true");
-  if (photo) body.append("photo", photo, photo.type === "image/png" ? "photo.png" : "photo.jpg");
+  photos.forEach((file, index) => body.append(index ? "gallery" : "photo", file, photoName(file)));
 
   const result = await run(async () => {
     const pet = await api<Pet>("/pets", { method: "POST", body, auth: true });

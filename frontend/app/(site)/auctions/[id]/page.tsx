@@ -1,18 +1,17 @@
-import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BidBox } from "@/components/auctions/bid-box";
 import { AuctionCard } from "@/components/cards/auction-card";
 import { Facts } from "@/components/facts";
-import { Photo } from "@/components/photo";
+import { Gallery } from "@/components/gallery/gallery";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Rating } from "@/components/ui/stars";
 import { api } from "@/lib/api";
 import { getAuction, getAuctions, getSellerReviews, getSpecies } from "@/lib/catalog";
 import { MAX_BID_EDITS, MIN_BID_STEP } from "@/lib/constants";
-import { age, date, taka } from "@/lib/format";
+import { age, date, photosOf, taka } from "@/lib/format";
 import { getUser } from "@/lib/session";
 import type { MyBid } from "@/types/api";
 
@@ -43,11 +42,15 @@ export default async function AuctionPage({ params }: PageProps<"/auctions/[id]"
       <Breadcrumbs items={[{ href: "/auctions", label: "Auctions" }]} current={pet.title} />
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <ViewTransition name={`auction-${auction.id}`} share="photo" default="none">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-wash">
-              <Photo path={pet.photo_path} alt={pet.title} kind={species.find((item) => item.id === pet.species_id)?.name} sizes="(min-width: 1024px) 660px, 100vw" priority />
-            </div>
-          </ViewTransition>
+          <Gallery
+            photos={photosOf(pet)}
+            video={pet.video_url}
+            title={pet.title}
+            kind={species.find((item) => item.id === pet.species_id)?.name}
+            sizes="(min-width: 1024px) 660px, 100vw"
+            shape="aspect-[4/3]"
+            transition={`auction-${auction.id}`}
+          />
         </div>
         <div className="lg:row-span-2">
           <div className="lg:sticky lg:top-24">

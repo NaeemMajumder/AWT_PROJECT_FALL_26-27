@@ -1,12 +1,11 @@
-import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { PetCard } from "@/components/cards/pet-card";
 import { Facts } from "@/components/facts";
+import { Gallery } from "@/components/gallery/gallery";
 import { RequestPanel } from "@/components/pets/request-panel";
-import { Photo } from "@/components/photo";
 import { ReviewList } from "@/components/reviews";
 import { Badge, Status } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -15,7 +14,7 @@ import { Notice } from "@/components/ui/notice";
 import { Rating } from "@/components/ui/stars";
 import { api } from "@/lib/api";
 import { getAuctions, getPet, getPets, getSellerReviews } from "@/lib/catalog";
-import { age, date, many, photo, taka } from "@/lib/format";
+import { age, date, many, photo, photosOf, taka } from "@/lib/format";
 import { getUser } from "@/lib/session";
 import type { PetRequest } from "@/types/api";
 
@@ -106,11 +105,15 @@ export default async function PetPage({ params }: PageProps<"/pets/[id]">) {
 
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <ViewTransition name={`pet-${pet.id}`} share="photo" default="none">
-            <div className="relative aspect-square overflow-hidden rounded-panel bg-wash sm:aspect-[4/3] lg:aspect-square">
-              <Photo path={pet.photo_path} alt={pet.title} kind={kind} sizes="(min-width: 1024px) 660px, 100vw" priority />
-            </div>
-          </ViewTransition>
+          <Gallery
+            photos={photosOf(pet)}
+            video={pet.video_url}
+            title={pet.title}
+            kind={kind}
+            sizes="(min-width: 1024px) 660px, 100vw"
+            shape="aspect-square sm:aspect-[4/3] lg:aspect-[8/7]"
+            transition={`pet-${pet.id}`}
+          />
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">

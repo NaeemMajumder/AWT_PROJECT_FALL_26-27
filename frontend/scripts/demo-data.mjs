@@ -13,6 +13,40 @@ const API = (process.env.API_URL || "http://localhost:5000").replace(/\/$/, "");
 const PHOTOS = path.join(path.dirname(fileURLToPath(import.meta.url)), "demo-photos");
 const PASSWORD = "123456";
 
+// More photos of the same animal or product. They come from Unsplash while the script runs,
+// so this part needs internet. Without it the listings keep the photos of the demo-photos folder.
+const UNSPLASH = process.env.UNSPLASH_URL || "https://images.unsplash.com";
+const whole = (id) => `${UNSPLASH}/photo-${id}?w=1200&q=75&fm=jpg`;
+/** A close-up, cut from the big original. x and y say where, from 0 to 1. */
+const near = (id, x, y, zoom) => `${UNSPLASH}/photo-${id}?w=900&h=900&q=80&fm=jpg&fit=crop&crop=focalpoint&fp-x=${x}&fp-y=${y}&fp-z=${zoom}`;
+
+const MORE = {
+  "beagle-puppy": ["1774440865389-194cf5acba8c", "1774440865384-f26022125340", "1774440865482-81a8c9b92e76", "1752387632374-eb81132c53c0"].map(whole),
+  "golden-baby": ["1760615303598-d9d2252be741", "1760615303284-64a42fac2e98", "1760615303386-d025db9d6ae2"].map(whole),
+  "lab-puppy": [near("1586671267731-da2cf3ceeb80", 0.55, 0.31, 2)],
+  "maine-coon": [near("1573865526739-10659fec78a5", 0.42, 0.39, 2.2), near("1573865526739-10659fec78a5", 0.55, 0.82, 1.8)],
+  maltipoo: [near("1534361960057-19889db9621e", 0.65, 0.44, 2.2)],
+  "rabbit-grey": [near("1609151354448-c4a53450c6e9", 0.53, 0.36, 2.2)],
+  harness: [near("1773086727839-8d9180b510fc", 0.43, 0.52, 2.6), near("1773086727839-8d9180b510fc", 0.62, 0.9, 2.4)],
+  "red-collar": [near("1667716705760-233650f8f3fe", 0.4, 0.35, 2.4)],
+  "felt-cave": [near("1763931770943-74ba1f5dcc6e", 0.74, 0.45, 2)],
+  "cat-tree": [near("1636543459628-12fbfb7478c6", 0.42, 0.8, 1.7), near("1636543459628-12fbfb7478c6", 0.6, 0.42, 2.2)],
+  aquarium: [near("1579967327980-2a4117da0e4a", 0.55, 0.62, 2)],
+  "knitted-bed": [near("1787295145697-00a724d91aa1", 0.41, 0.73, 2.2)],
+};
+// Used instead of the photo in the folder, because it is another dog
+const INSTEAD = {
+  "corgi-red": ["1785941762860-84435847c67e", "1785941762809-f09c4c2ffd6a", "1785941845292-833f1776b472"].map(whole),
+};
+// Their owners allow them on other sites
+const VIDEOS = {
+  "corgi-red": "https://www.youtube.com/watch?v=Nu-PIxtjhO0",
+  harness: "https://www.youtube.com/watch?v=zyf2A8NrWAE",
+  aquarium: "https://www.youtube.com/watch?v=H_-rKDVL3uY",
+};
+
+class Offline extends Error {}
+
 async function call(method, url, { token, body, form } = {}) {
   const response = await fetch(API + url, {
     method,
@@ -21,6 +55,8 @@ async function call(method, url, { token, body, form } = {}) {
       ...(body && { "Content-Type": "application/json" }),
     },
     body: form ?? (body && JSON.stringify(body)),
+  }).catch(() => {
+    throw new Offline(`Nothing answers at ${API}. Start the backend first (pnpm start:dev in the backend folder) and wait for "successfully started".`);
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(`${method} ${url} answered ${response.status}: ${JSON.stringify(data?.message)}`);
@@ -34,13 +70,30 @@ async function join(name, email, phone) {
   return login(email);
 }
 
-async function withPhoto(fields, key, file) {
+let missing = 0;
+
+async function load(source) {
+  if (!source.startsWith("http")) return readFile(path.join(PHOTOS, source)).catch(() => null);
+  const response = await fetch(source, { signal: AbortSignal.timeout(30000) }).catch(() => null);
+  if (response?.ok && response.headers.get("content-type") === "image/jpeg") return response.arrayBuffer();
+  missing++;
+  return null;
+}
+
+/** The main photo first: name.jpg, name-2.jpg, name-3.jpg from the folder, then the ones from the internet */
+async function photosOf(folder, name) {
+  if (INSTEAD[name]) {
+    const others = await Promise.all(INSTEAD[name].map(load));
+    if (others.every(Boolean)) return others;
+  }
+  const own = ["", "-2", "-3", "-4"].map((number) => `${folder}/${name}${number}.jpg`);
+  return (await Promise.all([...own, ...(MORE[name] ?? [])].map(load))).filter(Boolean);
+}
+
+function formOf(fields, key, photos = []) {
   const form = new FormData();
   for (const [name, value] of Object.entries(fields)) if (value !== undefined) form.append(name, String(value));
-  if (file) {
-    const bytes = await readFile(path.join(PHOTOS, file)).catch(() => null);
-    if (bytes) form.append(key, new Blob([bytes], { type: "image/jpeg" }), path.basename(file));
-  }
+  photos.forEach((bytes, index) => form.append(index ? "gallery" : key, new Blob([bytes], { type: "image/jpeg" }), "photo.jpg"));
   return form;
 }
 
@@ -48,7 +101,8 @@ const day = (daysFromNow) => new Date(Date.now() + daysFromNow * 86400000 + 6 * 
 const born = (months) => day(-Math.round(months * 30.44 + 9));
 
 async function main() {
-  const admin = await login("admin@petbazaar.com").catch(() => {
+  const admin = await login("admin@petbazaar.com").catch((error) => {
+    if (error instanceof Offline) throw error;
     throw new Error("The basic accounts are missing. Run `pnpm seeder:refresh:dev` in the backend folder first.");
   });
   const users = await call("GET", "/admin/users", { token: admin });
@@ -75,7 +129,7 @@ async function main() {
     [tanvir, "Port City Kennel", "shop"],
     [farhana, "Farhana's Cattery", "individual"],
   ]) {
-    await call("POST", "/sellers/apply", { token, form: await withPhoto({ shop_name: shop, seller_type: type }) });
+    await call("POST", "/sellers/apply", { token, form: formOf({ shop_name: shop, seller_type: type }) });
   }
   const sellers = await call("GET", "/admin/sellers?status=pending", { token: admin });
   const kennel = sellers.find((seller) => seller.shop_name === "Port City Kennel");
@@ -121,7 +175,6 @@ async function main() {
     [nusrat, "Cat", "lynx-point", "Lynx point Siamese, blue eyes", "Siamese", "female", 10, 25000, "Sylhet", "Zindabazar"],
     [tanvir, "Cow", "cow-jersey", "Jersey heifer, very gentle", "Jersey", "female", 15, 92000, "Pabna", "Ishwardi"],
     [tanvir, "Dog", "pug", "Pug puppy, 5 months", "Pug", "male", 5, 45000, "Sylhet", "Uposhohor"],
-    [karim, "Cat", "white-cat-young", "White cat, very playful", "Deshi", "male", 9, 0, "Khulna", "Boyra"],
     [sabbir, "Goat", "goat-white", "White goat kid, 4 months", "Jamunapari cross", "female", 4, 8500, "Jhenaidah", "Kaliganj"],
     [sabbir, "Cat", "silver-tabby", "Silver tabby kitten", "British Shorthair cross", "male", 4, 18000, "Dhaka", "Uttara"],
     [rahim, "Dog", "terrier-tan", "Faye, rescued from Tejgaon", "Terrier mix", "female", 18, 0, "Dhaka", "Tejgaon", true],
@@ -144,17 +197,21 @@ async function main() {
     [rahim, "Cat", "tuxedo", "Calm cat for a small flat", "Deshi", "male", 34, 0, "Dhaka", "Shyamoli"],
     [tanvir, "Dog", "pomsky", "Pomsky puppy, thick coat", "Pomsky", "male", 6, 95000, "Chattogram", "Halishahar"],
     [sabbir, "Rabbit", "rabbit-white", "White rabbit, 4 months", "New Zealand White", "female", 4, 1200, "Dhaka", "Khilgaon"],
+    [nusrat, "Dog", "beagle-puppy", "Beagle puppy, 4 months", "Beagle", "male", 4, 35000, "Dhaka", "Dhanmondi"],
     [sabbir, "Dog", "lab-puppy", "Yellow Labrador puppy", "Labrador Retriever", "male", 3, 32000, "Dhaka", "Mirpur 10"],
     [sabbir, "Cat", "maine-coon", "Ginger Maine Coon, 11 months", "Maine Coon", "male", 11, 65000, "Dhaka", "Gulshan"],
+    [tanvir, "Dog", "golden-baby", "Golden Retriever puppy, 3 months", "Golden Retriever", "male", 3, 52000, "Chattogram", "Khulshi"],
     [tanvir, "Dog", "golden-puppy", "Golden Retriever puppy, 7 months", "Golden Retriever", "female", 7, 58000, "Chattogram", "GEC"],
     [sabbir, "Dog", "lab-cross", "Labrador cross, 8 months", "Labrador cross", "male", 8, 22000, "Dhaka", "Mirpur 10"],
   ];
   const listed = {};
   for (const [token, kind, file, title, breed, gender, months, price, district, area, rescue] of pets) {
-    const form = await withPhoto(
-      { species_id: species[kind], title, breed, gender, birth_date: born(months), vaccinated: !["Fish", "Bird"].includes(kind), listing_type: price ? "sale" : "adoption", is_rescue: rescue || undefined, district, area, price },
+    const photos = await photosOf("pets", file);
+    if (!photos.length) continue; // Only happens without internet
+    const form = formOf(
+      { species_id: species[kind], title, breed, gender, birth_date: born(months), vaccinated: !["Fish", "Bird"].includes(kind), listing_type: price ? "sale" : "adoption", is_rescue: rescue || undefined, district, area, price, video_url: VIDEOS[file] },
       "photo",
-      `pets/${file}.jpg`,
+      photos,
     );
     const pet = await call("POST", "/pets", { token, form });
     await call("PATCH", `/pets/${pet.id}/review`, { token: admin, body: { status: "available" } });
@@ -163,11 +220,11 @@ async function main() {
   // Two that wait for the admin, one of them without a photo
   await call("POST", "/pets", {
     token: imran,
-    form: await withPhoto({ species_id: species.Rabbit, title: "Two white rabbits, brother and sister", breed: "New Zealand White", gender: "unknown", birth_date: born(7), vaccinated: false, listing_type: "adoption", district: "Dhaka", area: "Khilgaon", price: 0 }),
+    form: formOf({ species_id: species.Rabbit, title: "Two white rabbits, brother and sister", breed: "New Zealand White", gender: "unknown", birth_date: born(7), vaccinated: false, listing_type: "adoption", district: "Dhaka", area: "Khilgaon", price: 0 }),
   });
   await call("POST", "/pets", {
     token: rahim,
-    form: await withPhoto({ species_id: species.Cat, title: "Playful white kitten", breed: "Deshi", gender: "male", birth_date: born(4), vaccinated: true, listing_type: "adoption", district: "Dhaka", area: "Mohammadpur", price: 0 }, "photo", "pets/white-cat-young.jpg"),
+    form: formOf({ species_id: species.Cat, title: "Playful white kitten", breed: "Deshi", gender: "male", birth_date: born(4), vaccinated: true, listing_type: "adoption", district: "Dhaka", area: "Mohammadpur", price: 0 }, "photo", await photosOf("pets", "white-cat-young")),
   });
 
   // Products, shown newest first too
@@ -204,7 +261,7 @@ async function main() {
   ];
   const shop = {};
   for (const [token, name, category, for_species, price, stock, file, description] of products) {
-    const form = await withPhoto({ name, category, for_species: for_species || undefined, price, stock, description }, "image", `products/${file}.jpg`);
+    const form = formOf({ name, category, for_species: for_species || undefined, price, stock, description, video_url: VIDEOS[file] }, "image", await photosOf("products", file));
     shop[file] = await call("POST", "/products", { token, form });
   }
 
@@ -276,6 +333,7 @@ async function main() {
   await bid(imran, spaniel, 62000);
 
   console.log("\nDone. Every account uses the password 123456.");
+  if (missing) console.log(`${missing} extra photos did not load from the internet. Everything works, those listings only have fewer photos.`);
 }
 
 main().catch((error) => {

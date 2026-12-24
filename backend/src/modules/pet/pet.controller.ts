@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
+import { FileFieldsInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { PetService } from "./pet.service";
 import { CreatePetDto, PetSearchQueryDto, ReviewPetDto, UpdatePetDto } from "./dto/pet.dto";
 import { JwtGuard } from "@/common/guard/jwt.guard";
@@ -9,7 +9,8 @@ import { Role } from "@/common/enums/role.enum";
 import { CurrentUser } from "@/common/decorators/current-user.decorator";
 import { AuthUser } from "@/common/interfaces/auth-user.interface";
 import { StorageService } from "@/providers/storage/local/storage.service";
-import { ALLOWED_IMAGE_TYPES } from "@/common/constants/upload.constants";
+import { ALLOWED_IMAGE_TYPES, MAX_GALLERY_PHOTOS } from "@/common/constants/upload.constants";
+import { UpdateGalleryDto } from "@/common/validations/gallery.dto";
 
 @Controller("pets")
 export class PetController {
@@ -43,17 +44,33 @@ export class PetController {
 
   @Post()
   @UseGuards(JwtGuard)
-  @UseInterceptors(FileInterceptor("photo"))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "photo", maxCount: 1 },
+      { name: "gallery", maxCount: MAX_GALLERY_PHOTOS - 1 },
+    ]),
+  )
   async createPet(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreatePetDto,
-    @UploadedFile() photo?: Express.Multer.File,
+    @UploadedFiles() files?: { photo?: Express.Multer.File[]; gallery?: Express.Multer.File[] },
   ) {
-    let photoPath: string | undefined;
-    if (photo) {
-      photoPath = this.storageService.save(photo, "pets", ALLOWED_IMAGE_TYPES);
-    }
-    return await this.petService.createPet(user.id, dto, photoPath);
+    const photos = [...(files?.photo ?? []), ...(files?.gallery ?? [])].map((file) =>
+      this.storageService.save(file, "pets", ALLOWED_IMAGE_TYPES),
+    );
+    return await this.petService.createPet(user.id, dto, photos);
+  }
+
+  @Patch(":id/gallery")
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FilesInterceptor("photos", MAX_GALLERY_PHOTOS))
+  async updateGallery(
+    @Param("id", ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateGalleryDto,
+    @UploadedFiles() photos?: Express.Multer.File[],
+  ) {
+    return await this.petService.updateGallery(id, user, dto, photos ?? []);
   }
 
   @Patch(":id")

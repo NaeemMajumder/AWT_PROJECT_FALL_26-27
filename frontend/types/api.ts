@@ -73,6 +73,9 @@ export interface Pet {
   price: string;
   status: PetStatus;
   photo_path: string | null;
+  /** Photos after the main one */
+  gallery: string[];
+  video_url: string | null;
   created_at: string;
   updated_at: string;
   species?: Species;
@@ -109,6 +112,9 @@ export interface Product {
   price: string;
   stock: number;
   image_path: string | null;
+  /** Photos after the main one */
+  gallery: string[];
+  video_url: string | null;
   is_active: boolean;
   created_at: string;
 }

@@ -58,6 +58,13 @@ export class Pet {
   @Column({ type: "varchar", nullable: true })
   photo_path?: string | null;
 
+  // Photos after the main one, in the order people see them
+  @Column({ type: "text", array: true, default: () => "'{}'" })
+  gallery!: string[];
+
+  @Column({ type: "varchar", nullable: true })
+  video_url?: string | null;
+
   @CreateDateColumn({ type: "timestamp" })
   created_at!: Date;
 

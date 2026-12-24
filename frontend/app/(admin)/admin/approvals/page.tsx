@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { Heading } from "@/components/account/heading";
 import { ApproveAuction } from "@/components/admin/approve-auction";
 import { RejectButton } from "@/components/admin/reject-button";
+import { VideoButton } from "@/components/admin/video-button";
 import { Facts } from "@/components/facts";
+import { Gallery } from "@/components/gallery/gallery";
 import { Photo } from "@/components/photo";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -15,7 +17,7 @@ import { reviewAuction, reviewPerson, reviewPet } from "@/lib/actions/admin";
 import { getPeople, getSummary } from "@/lib/admin";
 import { apiAsUser } from "@/lib/api";
 import { one, paginate, withQuery } from "@/lib/catalog";
-import { age, ageInWeeks, chamber, photo, plural, taka, timeAgo } from "@/lib/format";
+import { age, ageInWeeks, chamber, photo, photosOf, plural, taka, timeAgo } from "@/lib/format";
 import type { AuctionRequest, Pet, SellerProfile, User, VetProfile } from "@/types/api";
 
 export const metadata: Metadata = { title: "Approvals" };
@@ -113,13 +115,14 @@ async function Pets({ page, href }: ListProps) {
         {list.items.map((pet) => {
           const kind = pet.species;
           const weeks = ageInWeeks(pet.birth_date);
+          const photos = photosOf(pet);
           return (
             <Item
               key={pet.id}
               picture={
-                <a href={photo(pet.photo_path) ?? undefined} target="_blank" rel="noreferrer" className="relative block aspect-square w-full max-w-60 overflow-hidden rounded-photo bg-wash" aria-label={`Open the photo of ${pet.title}`}>
-                  <Photo path={pet.photo_path} alt={pet.title} kind={kind?.name} sizes="240px" />
-                </a>
+                <div className="w-full max-w-60">
+                  <Gallery small photos={photos} video={pet.video_url} title={pet.title} kind={kind?.name} sizes="240px" shape="aspect-square" />
+                </div>
               }
               title={pet.title}
               note={`Sent ${timeAgo(pet.created_at)}`}
@@ -131,6 +134,7 @@ async function Pets({ page, href }: ListProps) {
                   <ConfirmButton look="danger" size="md" action={reviewPet.bind(null, pet.id, false)} title="Do not approve this pet?" question={`${pet.title} will not show on the site. The owner has to make a new listing, so call them first if it is a small mistake.`} confirmLabel="Do not approve">
                     Do not approve
                   </ConfirmButton>
+                  <VideoButton size="md" kind="pets" id={pet.id} title={pet.title} video={pet.video_url} />
                 </>
               }
             >
@@ -151,7 +155,7 @@ async function Pets({ page, href }: ListProps) {
                 <Check ok={pet.vaccinated || !kind?.vaccination_required}>
                   {pet.vaccinated ? "The owner says it is vaccinated" : kind?.vaccination_required ? "Not vaccinated, but the rule says it must be" : "Not vaccinated, and it does not have to be"}
                 </Check>
-                <Check ok={!!pet.photo_path}>{pet.photo_path ? "Has a photo" : "No photo"}</Check>
+                <Check ok={photos.length > 0}>{photos.length ? `Has ${plural(photos.length, "photo")}${pet.video_url ? " and a video" : ""}` : "No photo"}</Check>
               </div>
             </Item>
           );

@@ -1,10 +1,9 @@
-import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Banknote, PhoneCall } from "lucide-react";
 import { ProductCard, Stock } from "@/components/cards/product-card";
 import { Facts } from "@/components/facts";
-import { Photo } from "@/components/photo";
+import { Gallery } from "@/components/gallery/gallery";
 import { ReviewList } from "@/components/reviews";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -13,7 +12,7 @@ import { Notice } from "@/components/ui/notice";
 import { Rating } from "@/components/ui/stars";
 import { getProduct, getProducts, getSellerReviews } from "@/lib/catalog";
 import { categoryLabel } from "@/lib/constants";
-import { many, photo, taka } from "@/lib/format";
+import { many, photo, photosOf, taka } from "@/lib/format";
 import { getUser } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/shop/[id]">): Promise<Metadata> {
@@ -46,11 +45,15 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
     <div className="shell">
       <Breadcrumbs items={[{ href: "/shop", label: "Shop" }, { href: `/shop?category=${product.category}`, label: categoryLabel(product.category) }]} current={product.name} />
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-        <ViewTransition name={`product-${product.id}`} share="photo" default="none">
-          <div className="relative aspect-square overflow-hidden rounded-panel bg-wash">
-            <Photo path={product.image_path} alt={product.name} kind={product.category} sizes="(min-width: 1024px) 600px, 100vw" priority />
-          </div>
-        </ViewTransition>
+        <Gallery
+          photos={photosOf(product)}
+          video={product.video_url}
+          title={product.name}
+          kind={product.category}
+          sizes="(min-width: 1024px) 600px, 100vw"
+          shape="aspect-square lg:aspect-[8/7]"
+          transition={`product-${product.id}`}
+        />
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           <h1 className="text-[2rem] font-bold leading-tight tracking-tight">{product.name}</h1>

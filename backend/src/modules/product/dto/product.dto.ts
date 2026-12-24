@@ -1,5 +1,6 @@
 import { Transform, Type } from "class-transformer";
 import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from "class-validator";
+import { IsYoutubeVideo } from "@/common/validations/youtube.validator";
 
 export class CreateProductDto {
   @IsString()
@@ -27,6 +28,9 @@ export class CreateProductDto {
   @IsInt()
   @Min(0)
   stock!: number;
+
+  @IsYoutubeVideo()
+  video_url?: string;
 }
 
 export class UpdateProductDto {

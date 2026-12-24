@@ -1,27 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input, MoneyInput, Select, Textarea } from "@/components/ui/field";
-import { FileDrop } from "@/components/ui/file-drop";
 import { Notice } from "@/components/ui/notice";
+import { PhotoPicker } from "@/components/ui/photo-picker";
 import { createProduct, updateProduct } from "@/lib/actions/seller";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { productSchema, productUpdateSchema } from "@/lib/schemas";
 import type { Product } from "@/types/api";
-import { usePhoto } from "./use-photo";
+import { usePhotos } from "./use-photos";
 import { useServerForm } from "./use-server-form";
+import { VideoField } from "./video-field";
 
 export function NewProductForm({ kinds }: { kinds: string[] }) {
   const router = useRouter();
-  const photo = usePhoto();
+  const photos = usePhotos();
   const { form, submit, busy, error, problem } = useServerForm(
     productSchema,
-    { name: "", category: "", for_species: "", description: "", price: "", stock: "" },
+    { name: "", category: "", for_species: "", description: "", price: "", stock: "", video_url: "" },
     async (values) => {
-      const result = await createProduct(values, photo.file);
-      if (!result.ok) photo.setError(result.fields?.photo);
+      const result = await createProduct(values, photos.files);
+      if (!result.ok) photos.setError(result.fields?.photo);
       return result;
     },
     (_, message) => {
@@ -29,16 +31,18 @@ export function NewProductForm({ kinds }: { kinds: string[] }) {
       router.push("/seller/products");
     },
   );
+  const link = useWatch({ control: form.control, name: "video_url" });
 
   return (
     <form onSubmit={submit} noValidate className="max-w-2xl space-y-6">
       {problem && !Object.keys(form.formState.errors).some((key) => key !== "root") && <Notice tone="bad">{problem}</Notice>}
       <div>
         <h2 className="mb-1.5 font-semibold text-ink">
-          Photo <span className="font-normal text-muted">(optional)</span>
+          Photos <span className="font-normal text-muted">(optional)</span>
         </h2>
-        <FileDrop id="photo" {...photo.drop} />
+        <PhotoPicker id="photos" {...photos.picker} />
       </div>
+      <VideoField link={link} error={error("video_url")} {...form.register("video_url")} />
       <Field id="name" label="Product name" hint="Say what it is and the size, like “Cat food, tuna, 1.5 kg”" error={error("name")}>
         <Input id="name" maxLength={100} error={error("name")} {...form.register("name")} />
       </Field>
@@ -72,7 +76,7 @@ export function NewProductForm({ kinds }: { kinds: string[] }) {
         <Textarea id="description" rows={5} maxLength={1000} error={error("description")} {...form.register("description")} />
       </Field>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" busy={busy || photo.loading} busyText={photo.loading ? "Getting the photo ready" : "Adding"}>
+        <Button type="submit" size="lg" busy={busy || photos.loading} busyText={photos.loading ? "Getting the photos ready" : "Adding"}>
           Add to my shop
         </Button>
         <ButtonLink href="/seller/products" look="plain" size="lg">

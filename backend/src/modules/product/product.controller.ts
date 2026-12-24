@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
+import { FileFieldsInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { ProductService } from "./product.service";
 import { CreateProductDto, ProductQueryDto, UpdateProductDto } from "./dto/product.dto";
 import { JwtGuard } from "@/common/guard/jwt.guard";
@@ -7,7 +7,8 @@ import { ApprovedSellerGuard } from "@/common/guard/approved-seller.guard";
 import { CurrentUser } from "@/common/decorators/current-user.decorator";
 import { AuthUser } from "@/common/interfaces/auth-user.interface";
 import { StorageService } from "@/providers/storage/local/storage.service";
-import { ALLOWED_IMAGE_TYPES } from "@/common/constants/upload.constants";
+import { ALLOWED_IMAGE_TYPES, MAX_GALLERY_PHOTOS } from "@/common/constants/upload.constants";
+import { UpdateGalleryDto } from "@/common/validations/gallery.dto";
 
 @Controller("products")
 export class ProductController {
@@ -34,17 +35,33 @@ export class ProductController {
 
   @Post()
   @UseGuards(JwtGuard, ApprovedSellerGuard)
-  @UseInterceptors(FileInterceptor("image"))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "image", maxCount: 1 },
+      { name: "gallery", maxCount: MAX_GALLERY_PHOTOS - 1 },
+    ]),
+  )
   async createProduct(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateProductDto,
-    @UploadedFile() image?: Express.Multer.File,
+    @UploadedFiles() files?: { image?: Express.Multer.File[]; gallery?: Express.Multer.File[] },
   ) {
-    let imagePath: string | undefined;
-    if (image) {
-      imagePath = this.storageService.save(image, "products", ALLOWED_IMAGE_TYPES);
-    }
-    return await this.productService.createProduct(user.id, dto, imagePath);
+    const photos = [...(files?.image ?? []), ...(files?.gallery ?? [])].map((file) =>
+      this.storageService.save(file, "products", ALLOWED_IMAGE_TYPES),
+    );
+    return await this.productService.createProduct(user.id, dto, photos);
+  }
+
+  @Patch(":id/gallery")
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FilesInterceptor("photos", MAX_GALLERY_PHOTOS))
+  async updateGallery(
+    @Param("id", ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateGalleryDto,
+    @UploadedFiles() photos?: Express.Multer.File[],
+  ) {
+    return await this.productService.updateGallery(id, user, dto, photos ?? []);
   }
 
   @Patch(":id")

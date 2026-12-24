@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
+import { badPhotos, photoName } from "@/lib/photos";
 import { productSchema, productUpdateSchema, sellerApplySchema, vetApplySchema, vetProfileSchema } from "@/lib/schemas";
 import { invalid, run, type Result } from "@/lib/actions/result";
 
@@ -10,14 +11,15 @@ function badFile(file: File | null, types: string[]) {
   return !!file && (!types.includes(file.type) || file.size > MAX_UPLOAD_BYTES);
 }
 
-export async function createProduct(input: unknown, image: File | null): Promise<Result> {
+export async function createProduct(input: unknown, photos: File[]): Promise<Result> {
   const form = productSchema.safeParse(input);
   if (!form.success) return invalid(form.error);
-  if (badFile(image, ["image/jpeg", "image/png"])) return { ok: false, error: "Choose a JPG or PNG photo under 2 MB.", fields: { photo: "Choose a JPG or PNG photo under 2 MB" } };
+  const problem = badPhotos(photos);
+  if (problem) return problem;
   const body = new FormData();
   for (const [key, value] of Object.entries(form.data)) if (value) body.append(key, value);
   if (!form.data.stock) body.set("stock", "0");
-  if (image) body.append("image", image, image.type === "image/png" ? "photo.png" : "photo.jpg");
+  photos.forEach((file, index) => body.append(index ? "gallery" : "image", file, photoName(file)));
   return run(async () => {
     await api("/products", { method: "POST", body, auth: true });
     revalidatePath("/seller", "layout");

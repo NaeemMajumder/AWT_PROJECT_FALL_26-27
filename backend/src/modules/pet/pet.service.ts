@@ -8,6 +8,12 @@ import { SpeciesService } from "../species/species.service";
 import { SellerService } from "../seller/seller.service";
 import { ListingType, PetStatus } from "@/common/enums/pet.enum";
 import { OrderEventPayload } from "@/common/interfaces/order-event.interface";
+import { StorageService } from "@/providers/storage/local/storage.service";
+import { ALLOWED_IMAGE_TYPES } from "@/common/constants/upload.constants";
+import { NEW_PHOTO, readPhotoOrder } from "@/common/helpers/gallery.helper";
+import { UpdateGalleryDto } from "@/common/validations/gallery.dto";
+import { AuthUser } from "@/common/interfaces/auth-user.interface";
+import { Role } from "@/common/enums/role.enum";
 import { ORDER_EXPIRED, ORDER_PAID } from "@/common/constants/events.constants";
 
 @Injectable()
@@ -16,6 +22,7 @@ export class PetService {
     @InjectRepository(Pet) private readonly petRepository: Repository<Pet>,
     private readonly speciesService: SpeciesService,
     private readonly sellerService: SellerService,
+    private readonly storageService: StorageService,
   ) {}
 
   async getPets(query: PetSearchQueryDto) {
@@ -82,7 +89,7 @@ export class PetService {
     }
   }
 
-  async createPet(userId: string, dto: CreatePetDto, photoPath?: string) {
+  async createPet(userId: string, dto: CreatePetDto, photos: string[] = []) {
     try {
       if (dto.listing_type === ListingType.SALE) {
         const approved = await this.sellerService.isApprovedSeller(userId);
@@ -129,7 +136,9 @@ export class PetService {
         district: dto.district,
         area: dto.area,
         price: dto.price,
-        photo_path: photoPath,
+        photo_path: photos[0],
+        gallery: photos.slice(1),
+        video_url: dto.video_url || null,
         status: PetStatus.PENDING_REVIEW,
       });
       return await this.petRepository.save(pet);
@@ -163,6 +172,34 @@ export class PetService {
       if (dto.district) pet.district = dto.district;
       if (dto.area) pet.area = dto.area;
       if (dto.vaccinated !== undefined) pet.vaccinated = dto.vaccinated;
+
+      return await this.petRepository.save(pet);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async updateGallery(id: string, user: AuthUser, dto: UpdateGalleryDto, files: Express.Multer.File[]) {
+    try {
+      const pet = await this.getPet(id);
+      const isAdmin = user.roles.includes(Role.ADMIN);
+      if (!isAdmin && pet.owner_id !== user.id) {
+        throw new ForbiddenException("You can change the photos of your own pet only");
+      }
+      if (!isAdmin && pet.status !== PetStatus.PENDING_REVIEW && pet.status !== PetStatus.AVAILABLE) {
+        throw new BadRequestException("This pet can not be edited now");
+      }
+
+      if (dto.order !== undefined) {
+        const saved = [pet.photo_path, ...pet.gallery].filter((path): path is string => !!path);
+        const order = readPhotoOrder(dto.order, saved, files.length);
+        const added = files.map((file) => this.storageService.save(file, "pets", ALLOWED_IMAGE_TYPES));
+        const [main, ...rest] = order.map((item) => (item === NEW_PHOTO ? (added.shift() as string) : item));
+        pet.photo_path = main ?? null;
+        pet.gallery = rest;
+        saved.filter((path) => !order.includes(path)).forEach((path) => this.storageService.remove(path));
+      }
+      if (dto.video_url !== undefined) pet.video_url = dto.video_url || null;
 
       return await this.petRepository.save(pet);
     } catch (error) {

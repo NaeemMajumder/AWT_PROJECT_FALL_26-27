@@ -82,6 +82,11 @@ export function photo(path: string | null | undefined) {
   return path ? "/" + path.replace(/^\//, "") : null;
 }
 
+/** The main photo and the ones after it */
+export function photosOf(item: { photo_path?: string | null; image_path?: string | null; gallery: string[] }) {
+  return [item.photo_path ?? item.image_path, ...(item.gallery ?? [])].filter((path): path is string => !!path);
+}
+
 export function initials(name: string) {
   return name
     .replace(/^Dr\.?\s+/i, "")

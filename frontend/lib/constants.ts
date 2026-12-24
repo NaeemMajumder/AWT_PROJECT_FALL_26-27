@@ -5,6 +5,7 @@ export const MAX_AUCTION_HOURS = 48;
 export const MAX_BID_EDITS = 3;
 export const PET_PAY_HOURS = 24;
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+export const MAX_PHOTOS = 6;
 
 // Tests by Baymard found 15 to 30 items at once works best on phones. 24 fills rows of 2, 3 and 4.
 export const PAGE_SIZE = 24;

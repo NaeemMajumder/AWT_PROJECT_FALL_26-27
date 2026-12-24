@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { extname, join } from "path";
 import { randomUUID } from "crypto";
 import { MAX_UPLOAD_SIZE } from "@/common/constants/upload.constants";
@@ -23,5 +23,10 @@ export class StorageService {
     writeFileSync(join(dir, fileName), file.buffer);
 
     return "uploads/" + folder + "/" + fileName;
+  }
+
+  remove(path: string) {
+    if (!/^uploads\/[a-z]+\/[\w-]+\.\w+$/i.test(path)) return;
+    rmSync(join(process.cwd(), path), { force: true });
   }
 }

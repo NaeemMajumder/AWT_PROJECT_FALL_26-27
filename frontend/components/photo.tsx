@@ -30,10 +30,12 @@ interface Props {
   className?: string;
   priority?: boolean;
   zoom?: boolean;
+  /** Shows the whole photo instead of filling the box */
+  whole?: boolean;
 }
 
 /** Fills its box. The parent decides the shape. */
-export function Photo({ path, alt, kind, sizes, className, priority, zoom }: Props) {
+export function Photo({ path, alt, kind, sizes, className, priority, zoom, whole }: Props) {
   const src = photo(path);
   if (!src) {
     return (
@@ -49,7 +51,7 @@ export function Photo({ path, alt, kind, sizes, className, priority, zoom }: Pro
       fill
       sizes={sizes}
       priority={priority}
-      className={clsx("object-cover object-[50%_35%]", zoom && "transition-transform duration-500 ease-out group-hover:scale-[1.04]", className)}
+      className={clsx(whole ? "object-contain" : "object-cover object-[50%_35%]", zoom && "transition-transform duration-500 ease-out group-hover:scale-[1.04]", className)}
     />
   );
 }

@@ -34,6 +34,13 @@ export class Product {
   @Column({ type: "varchar", nullable: true })
   image_path?: string | null;
 
+  // Photos after the main one, in the order people see them
+  @Column({ type: "text", array: true, default: () => "'{}'" })
+  gallery!: string[];
+
+  @Column({ type: "varchar", nullable: true })
+  video_url?: string | null;
+
   @Column({ default: true })
   is_active!: boolean;
 

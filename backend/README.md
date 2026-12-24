@@ -62,6 +62,20 @@ Select the "Pet Bazaar Local" environment and run the collection from top to bot
 
 For the upload requests (seller document, pet photo, product image) pick a file from `postman/files/` in the Body tab if Postman asks for it.
 
+## Photos and video of a listing
+
+`POST /pets` takes the main photo as `photo` and up to 5 more as `gallery`. `POST /products` does the same with `image` and `gallery`. Both take a `video_url`.
+
+`PATCH /pets/:id/gallery` and `PATCH /products/:id/gallery` change them later (form-data, for the owner or the admin):
+
+| Field | What it is |
+|-------|------------|
+| `order` | JSON list of the photos to keep, in order, with `"new"` where a new file goes. Example: `["uploads/pets/a.jpg", "new"]`. The first one is the main photo. Photos that are not in the list are deleted. |
+| `photos` | The new files, in the same order as the `"new"` places |
+| `video_url` | A YouTube link or the embed code. Empty removes the video. |
+
+After pulling this version run `pnpm migration:run` once. It only adds columns, old listings stay as they are.
+
 ## Background jobs
 
 These run every minute:
